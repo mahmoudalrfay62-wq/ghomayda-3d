@@ -5337,6 +5337,52 @@ requestAnimationFrame(frame);
 /* the host is the hub: every guest has one peer connection to the host, and the host relays.
    signalling is copy-paste: the host sends an offer code, the guest sends back an answer code.
    no broker, no account, nothing but the two messages. */
+
+/* ---------------- profile: a real name, saved once ----------------
+   the room used to call everybody "لاعب ١/٢/٣" because no name ever left the phone. now the
+   player picks a name once, it is kept in localStorage, and it travels with the hello message so
+   every screen in the room shows the same real name. the pid is a short public code that friends
+   exchange; it never changes for a player. */
+const PROFILE=(function(){
+  let o={name:'',pid:''};
+  try{ o=Object.assign(o,JSON.parse(localStorage.getItem('gh_profile')||'{}')); }catch(e){}
+  if(!o.pid){
+    const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let t='';
+    for(let i=0;i<6;i++) t+=A[Math.floor(Math.random()*A.length)];
+    o.pid=t;
+  }
+  return o;
+})();
+function saveProfile(){ try{ localStorage.setItem('gh_profile',JSON.stringify(PROFILE)); }catch(e){} }
+function profileName(){ return String(PROFILE.name||'').trim()||'لاعب'; }
+function askName(then){
+  if(String(PROFILE.name||'').trim()){ if(then) then(); return; }
+  var ov=document.createElement('div');
+  ov.id='nameOv';
+  ov.style.cssText='position:fixed;inset:0;z-index:99999;background:#f3ead8;display:flex;'+
+    'flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:22px;'+
+    'font-family:system-ui,sans-serif;color:#2a2118';
+  ov.innerHTML='<div style="font:900 22px/1.3 system-ui;text-align:center">اسمك إيه؟</div>'+
+    '<div style="font:600 13px/1.5 system-ui;color:#6b5b47;text-align:center">هيظهر لأصحابك في الغرفة</div>'+
+    '<input id="nameIn" maxlength="14" style="width:min(280px,80vw);font:800 18px system-ui;padding:12px 14px;'+
+    'border:2px solid #d9c9ac;border-radius:14px;background:#fffdf7;text-align:center;outline:none">'+
+    '<button id="nameGo" style="font:900 17px system-ui;padding:12px 26px;border:0;border-radius:14px;'+
+    'background:#e8763a;color:#fff;box-shadow:0 4px 0 #b4552a">تمام</button>';
+  document.body.appendChild(ov);
+  var inp=ov.querySelector('#nameIn'), go=ov.querySelector('#nameGo');
+  setTimeout(function(){ try{ inp.focus(); }catch(e){} },80);
+  function done(){
+    var v=String(inp.value||'').trim().slice(0,14);
+    if(v.length<2){ inp.style.borderColor='#c0503c'; return; }
+    PROFILE.name=v; saveProfile();
+    try{ REG.name=v; }catch(e){}
+    try{ ov.remove(); }catch(e){}
+    if(then) then();
+  }
+  go.addEventListener('click',done);
+  inp.addEventListener('keydown',function(e){ if(e.key==='Enter') done(); });
+}
+
 var NET={on:false,host:false,id:'',pc:null,dc:null,peers:[],pending:null,players:{},
            seekerId:'',started:false,lastSend:0,lastPush:0,names:{},caught:0,over:false};
 var CFG={iceServers:[{urls:'stun:stun.l.google.com:19302'}],iceCandidatePoolSize:0};
@@ -5548,7 +5594,7 @@ async function netRoomHost(mp){
   if(typeof Peer==='undefined') throw new Error('خدمة الغرف مش موجودة · استخدم الكود اليدوي');
   await (mp||micKick());                       /* the mic question happens here, on his tap */
   NET.on=true; NET.host=true; NET.peers=[]; NET.players={}; NET.started=false;
-  NET.id='h'; NET.names[NET.id]='الهوست';
+  NET.id='h'; NET.names[NET.id]=profileName();
   const code=sixDigit();
   const peer=new Peer(peerIdFor(code), peerOpts());
   ROOM.peer=peer; ROOM.code=code;
@@ -5701,6 +5747,7 @@ function wirePeer(p){
       nmsg('اللاعب دخل · ابعتله الكود التاني لو لسه');
     }else{
       NET.id=NET.id||'guest';
+      send(NET,{k:'n',name:profileName()});        /* the host learns the real name at once */
       nmsg('اتوصلنا · مستني الهوست يبدأ');
       netLobby();
     }
@@ -6033,7 +6080,7 @@ async function regPoll(){
   regRender(res.rooms);
 }
 function regRegister(code){
-  REG.code=String(code||''); REG.players=1;
+  REG.code=String(code||''); REG.players=1; REG.name=profileName();
   if(!regAvail()) return;
   regCall('register',{code:REG.code,name:REG.name,players:REG.players});
   if(REG.beatT) clearInterval(REG.beatT);
@@ -6064,7 +6111,8 @@ if(typeof window!=='undefined'){
   if(!btn||!ov) return;
   const fitPanel=()=>{ ov.style.width=GW+'px'; ov.style.height=GH+'px'; ov.style.maxWidth='none'; ov.style.maxHeight='none';
     ov.style.left='0px'; ov.style.top='0px'; ov.style.right='auto'; ov.style.bottom='auto'; };
-  const open=()=>{ fitPanel(); ov.classList.add('on'); document.body.classList.add('netOpen'); netLobby();
+  const open=()=>{ askName(); fitPanel(); ov.classList.add('on');
+    try{ frPanel(); frStartBeat(); if(FR.pollT) clearInterval(FR.pollT); FR.pollT=setInterval(frPoll,8000); }catch(e){} document.body.classList.add('netOpen'); netLobby();
     const man=document.getElementById('netManual'); if(man) man.open=false;
     /* the list keeps itself current while the online screen is open: 3 s, as asked */
     regPoll(); if(REG.pollT) clearInterval(REG.pollT); REG.pollT=setInterval(regPoll,3000); };
@@ -6075,7 +6123,7 @@ if(typeof window!=='undefined'){
   if(tabH&&tabJ) tabH.addEventListener('click',()=>{
     tabH.classList.add('on'); tabJ.classList.remove('on');
     el('netHost').style.display='block'; el('netJoin').style.display='none';
-    NET.host=true; NET.on=true; NET.id='h'; NET.names[NET.id]='الهوست';
+    NET.host=true; NET.on=true; NET.id='h'; NET.names[NET.id]=profileName();
   });
   if(tabH&&tabJ) tabJ.addEventListener('click',()=>{
     tabJ.classList.add('on'); tabH.classList.remove('on');
@@ -6349,6 +6397,193 @@ function qrPaint(cv,text,px){
   btn.addEventListener('click',open);
 })();
 
+
+/* the name is asked for the first time the player opens the online screen, not before */
+document.addEventListener('click',function(e){
+  var t=e.target;
+  if(t && t.closest && t.closest('#netBtn')) askName();
+},true);
+
+/* ================= friends: profile code, presence, one-tap join, invite =================
+   the room registry already knows who has a room open; this adds the player side of it. a short
+   public code is the whole friend link, presence is one heartbeat every 15 s, and the list says
+   who is online and which room they are sitting in so joining is a single tap. */
+const FR={base:'https://ghomayda-rooms.mahmoudalrfay62.workers.dev',
+          list:[], pollT:0, beatT:0, inv:[]};
+(function(){ try{ FR.list=JSON.parse(localStorage.getItem('gh_friends')||'[]')||[]; }catch(e){} })();
+function frSave(){ try{ localStorage.setItem('gh_friends',JSON.stringify(FR.list.slice(0,50))); }catch(e){} }
+function frValid(pid){ return /^[A-Za-z0-9_-]{4,24}$/.test(String(pid||'')); }
+async function frApi(path,opt){
+  const ctl=(typeof AbortController!=='undefined')?new AbortController():null;
+  const t=ctl?setTimeout(()=>{ try{ctl.abort();}catch(e){} },7000):0;
+  try{
+    const o=opt||{};
+    if(o.body) o.body=JSON.stringify(o.body);
+    o.headers={'content-type':'application/json'};
+    if(ctl) o.signal=ctl.signal;
+    const r=await fetch(FR.base+path,o);
+    if(t) clearTimeout(t);
+    if(!r.ok) return null;
+    return await r.json();
+  }catch(e){ if(t) clearTimeout(t); return null; }
+}
+async function frBeat(){
+  if(!PROFILE.pid) return;
+  await frApi('/api/player',{method:'POST',body:{pid:PROFILE.pid,name:profileName(),room:(REG&&REG.code)||''}});
+}
+function frStartBeat(){
+  if(FR.beatT) return;
+  frBeat();
+  FR.beatT=setInterval(frBeat,15000);
+}
+async function frPoll(){
+  const box=document.getElementById('frList'); if(!box) return;
+  if(!FR.list.length){ box.innerHTML='<div class="nsub">لسه مفيش أصحاب · ابعت كودك لصاحبك أو حط كوده</div>'; }
+  else {
+    const res=await frApi('/api/friends?pids='+FR.list.map(f=>f.pid).join(','));
+    const arr=(res&&Array.isArray(res))?res:(res&&res.friends)||[];
+    const by={}; for(const r of arr) by[r.pid]=r;
+    let html='';
+    for(const f of FR.list){
+      const r=by[f.pid]||{};
+      const nm=(r.name||f.name||f.pid);
+      const on=!!r.online;
+      const room=(r.room||'');
+      html+='<div class="frRow"><span class="frDot" style="background:'+(on?'#4bb36a':'#c9c2b4')+'"></span>'+
+        '<span class="frName">'+esc(nm)+'</span>'+
+        (on&&room?'<button class="frGo" data-room="'+esc(room)+'">ادخل '+esc(room)+'</button>'
+                 :'<span class="frSt">'+(on?'متصل':'مش موجود')+'</span>')+
+        '<button class="frDel" data-pid="'+esc(f.pid)+'">×</button></div>';
+    }
+    box.innerHTML=html;
+    for(const b of box.querySelectorAll('.frGo')) b.addEventListener('click',()=>frJoin(b.getAttribute('data-room')));
+    for(const b of box.querySelectorAll('.frDel')) b.addEventListener('click',()=>{
+      const pid=b.getAttribute('data-pid');
+      FR.list=FR.list.filter(x=>x.pid!==pid); frSave(); frPoll();
+    });
+  }
+  frInvites();
+}
+async function frInvites(){
+  const box=document.getElementById('frInv'); if(!box) return;
+  const res=await frApi('/api/invites?pid='+encodeURIComponent(PROFILE.pid));
+  const arr=Array.isArray(res)?res:(res&&res.invites)||[];
+  if(!arr.length){ box.innerHTML=''; return; }
+  let html='';
+  for(const v of arr.slice(0,3)){
+    if(!v||!v.room) continue;
+    html+='<div class="frInv"><span>'+esc(v.name||v.from||'صاحب')+' عزمك · '+esc(v.room)+'</span>'+
+          '<button class="frGo" data-room="'+esc(v.room)+'">ادخل</button></div>';
+  }
+  box.innerHTML=html;
+  for(const b of box.querySelectorAll('.frGo')) b.addEventListener('click',()=>frJoin(b.getAttribute('data-room')));
+}
+async function frJoin(code){
+  const c=String(code||'').replace(/\D/g,'');
+  if(c.length!==6){ nmsg('الرقم مش مظبوط'); return; }
+  try{
+    nmsg('بدخل الغرفة...');
+    const ov=document.getElementById('net'); if(ov) ov.classList.remove('on');
+    await netRoomJoin(c);
+    nmsg('دخلت · مستني صاحب الغرفة يبدأ');
+    netLobby();
+  }catch(e){ nmsg('مشكلة: '+e.message); }
+}
+async function frInviteAll(){
+  const room=(REG&&REG.code)||'';
+  if(!room){ nmsg('افتح غرفة الأول'); return; }
+  const on=[];
+  const res=await frApi('/api/friends?pids='+FR.list.map(f=>f.pid).join(','));
+  const arr=(res&&Array.isArray(res))?res:(res&&res.friends)||[];
+  for(const r of arr) if(r.online) on.push(r.pid);
+  if(!on.length){ nmsg('مفيش صاحب متصل دلوقتي · ابعتله الكود'); return; }
+  const out=await frApi('/api/invite',{method:'POST',body:{from:PROFILE.pid,to:on,room:room,name:profileName()}});
+  nmsg(out&&out.ok?('اتبعتت العزيمة لـ'+on.length):'العزيمة مش راضية تتبعت');
+}
+function esc(t){ return String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function frPanel(){
+  const body=document.querySelector('#net .netBody'); if(!body) return;
+  if(document.getElementById('frCol')) return;
+  const col=document.createElement('div');
+  col.className='netCol'; col.id='frCol';
+  col.innerHTML=
+    '<div class="secT">أصحابي</div>'+
+    '<div class="frCode"><span id="frMyCode">'+esc(PROFILE.pid)+'</span>'+
+      '<button class="frCopy" id="frCopy">انسخ</button></div>'+
+    '<div class="frQrWrap"><canvas id="frQr" width="0" height="0"></canvas>'+
+      '<div class="nsub" style="text-align:center;line-height:1.25">امسح الكود<br>أو ابعته لصاحبك</div></div>'+
+    '<div class="nrow"><input id="frIn" class="roomIn" maxlength="24" placeholder="كود صاحبك" '+
+      'style="font-size:12px;letter-spacing:1px;padding:6px 8px">'+
+      '<button class="btn" id="frAdd" style="flex:0 0 auto">ضيف</button></div>'+
+    '<button class="btn" id="frInvite">اعزم صاحب على الغرفة</button>'+
+    '<div id="frInv"></div>'+
+    '<div id="frList" class="frList"></div>';
+  body.appendChild(col);
+  const st=document.createElement('style');
+  st.textContent='.frCode{display:flex;align-items:center;gap:6px;justify-content:space-between;'+
+    'background:#fffdf7;border:2px dashed var(--edge);border-radius:12px;padding:6px 8px;'+
+    'font:900 15px system-ui;letter-spacing:2px}'+
+    '.frCopy{font:800 10px system-ui;padding:4px 8px;border:0;border-radius:8px;background:var(--orange);color:#fff}'+
+    '.frList{display:flex;flex-direction:column;gap:5px;overflow:auto;min-height:26px;flex:1 1 0}'+
+    '.frRow{display:flex;align-items:center;gap:5px;font:800 11px system-ui;color:var(--ink)}'+
+    '.frDot{width:7px;height:7px;border-radius:50%;flex:0 0 auto}'+
+    '.frName{flex:1 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'+
+    '.frSt{font-size:9px;color:var(--ink2)}'+
+    '.frGo{font:800 9px system-ui;padding:3px 6px;border:0;border-radius:8px;background:var(--orange);color:#fff}'+
+    '.frDel{font:900 12px system-ui;border:0;background:transparent;color:#b9a179;padding:0 2px}'+
+    '.frInv{display:flex;align-items:center;justify-content:space-between;gap:4px;font:800 10px system-ui;'+
+    'background:#fff3dd;border:1px solid #e8c9a0;border-radius:10px;padding:4px 6px}'+
+    '.frQrWrap{display:flex;align-items:center;gap:6px;justify-content:space-between;background:#fffdf7;'+
+    'border:1px solid var(--line);border-radius:10px;padding:2px 5px}'+
+    '#frQr{width:44px;height:44px;border-radius:8px;background:#fff;image-rendering:pixelated}'+
+    /* four cards will not fit side by side on a phone: they wrap into two rows and every card
+       scrolls inside itself, so nothing can hang out of its own card */
+    /* four cards never fit side by side on a phone: they become a two-column grid that scrolls
+       as a whole, so a card is never squeezed and nothing hangs out of its own card */
+    '#net .netBody{display:grid;grid-template-columns:1.15fr 1fr 1fr;grid-template-rows:1fr 1fr;gap:8px;align-content:stretch;'+
+    '#frCol{grid-column:1;grid-row:1/3}'+
+    'overflow-y:auto;overflow-x:hidden}'+
+    '#net .netCol{height:100%;max-height:100%;min-height:0;overflow:auto}'+
+    '#frCol #frInvite{flex:0 0 auto;margin-top:4px}';
+  document.head.appendChild(st);
+  col.querySelector('#frCopy').addEventListener('click',async()=>{
+    try{ await navigator.clipboard.writeText(PROFILE.pid); nmsg('اتنسخ'); }
+    catch(e){ nmsg('الكود: '+PROFILE.pid); }
+  });
+  col.querySelector('#frAdd').addEventListener('click',async()=>{
+    const inp=col.querySelector('#frIn');
+    const pid=String(inp.value||'').trim().toUpperCase();
+    if(!frValid(pid)){ nmsg('الكود مش مظبوط'); return; }
+    if(pid===PROFILE.pid){ nmsg('ده كودك'); return; }
+    if(FR.list.some(f=>f.pid===pid)){ nmsg('موجود عندك'); return; }
+    FR.list.push({pid:pid,name:''}); frSave(); inp.value='';
+    nmsg('اتضاف · بيتأكد إنه موجود');
+    await frPoll();
+  });
+  try{
+    var qcv=col.querySelector('#frQr');
+    var link=location.origin+location.pathname+'?friend='+encodeURIComponent(PROFILE.pid);
+    if(qrPaint(qcv,link,44)) qcv.style.display='block';
+  }catch(e){}
+  col.querySelector('#frInvite').addEventListener('click',frInviteAll);
+  frPoll();
+}
+document.addEventListener('click',function(e){
+  const t=e.target;
+  if(t&&t.closest&&t.closest('#netBtn')){ setTimeout(()=>{ try{ frPanel(); frStartBeat(); if(FR.pollT) clearInterval(FR.pollT); FR.pollT=setInterval(frPoll,8000); }catch(err){} },60); }
+},true);
+frStartBeat();
+
+/* a scanned friend link (?friend=CODE) adds that player to the list on the way in */
+(function(){
+  try{
+    var m=/[?&]friend=([A-Za-z0-9_-]{4,24})/.exec(location.search||'');
+    if(!m) return;
+    var pid=m[1].toUpperCase();
+    if(pid===PROFILE.pid) return;
+    if(!FR.list.some(function(f){ return f.pid===pid; })){ FR.list.push({pid:pid,name:''}); frSave(); }
+  }catch(e){}
+})();
 /* ================= voice chat: audio on the same peer connection as the game ================= */
 /* the manual code exchange already builds a real RTCPeerConnection for the data channel. the mic
    rides that same connection: the host adds its track before createOffer so the offer carries the
@@ -6583,5 +6818,3 @@ function micHookPeer(pc){
 })();
 
 </script>
-
-
