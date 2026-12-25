@@ -1142,10 +1142,12 @@ const WORLD_K=1.0;
 function m4scale(x,y,z){ return new Float32Array([x,0,0,0, 0,y,0,0, 0,0,z,0, 0,0,0,1]); }
 const WORLD_M=m4scale(WORLD_K,1,WORLD_K);
 /* ---------------- maps ----------------
-   four places to play: the house, a football stadium, a school yard and a basketball
-   court. each one is built from the same box builder, but with its own floor, its own
-   walls, its own furniture and its own hiding spots, so they read as different places
-   and not the same room in another colour. */
+   ten places to play. every outdoor map is laid out from a plan, not scattered:
+   a spine (the street, the pitch, the track), cross axes at fixed intervals, one
+   focal point on the centre line, and repeated modules (stalls, crop beds, lamps,
+   benches, trees) placed at exact spacing with an alternating accent colour. the
+   only randomness is the seeded jitter on a canopy or a crate, and it never moves
+   anything off its line. */
 
 const MAPDATA={};
 function resetWorld(){
@@ -1161,7 +1163,7 @@ function snapWorld(id){
     objects:OBJECTS.map(o=>Object.assign({},o)),
     rooms:ROOMS.map(o=>Object.assign({},o)),
     props:PROPMESH.map(o=>Object.assign({},o)),
-    base:{x:BASE.x,z:BASE.z}, sky:SKY.slice(), arena:ARENA
+    base:{x:BASE.x,z:BASE.z}, sky:SKY.slice(), arena:ARENA, fog:FOGC
   };
 }
 function restoreWorld(id){
@@ -1170,7 +1172,8 @@ function restoreWorld(id){
   const cp=(dst,src)=>{ dst.length=0; for(const o of src) dst.push(Object.assign({},o)); };
   cp(SOLIDS,s.solids); cp(OCCL,s.occl); cp(OBJECTS,s.objects); cp(ROOMS,s.rooms); cp(PROPMESH,s.props);
   BASE={x:s.base.x,z:s.base.z};
-  ARENA=s.arena; SKY.length=0; for(const v of s.sky) SKY.push(v);
+  ARENA=s.arena; FOGC=s.fog;
+  SKY.length=0; for(const v of s.sky) SKY.push(v);
   worldMesh=B.build(); NAV=buildNAV();
   return true;
 }
@@ -1185,7 +1188,12 @@ function putProp(type,x,z,s,ry,y){
   OBJECTS.push({x:x,z:z,type:type,s:s,ry:ry,y:y});
 }
 /* a plain block that is scenery but not a hiding place */
-function block(x,y,z,w,h,d,col,ry){ B.box(x,y,z,w,h,d,col,ry); }
+function block(x,y,z,w,h,d,col,ry){
+  /* a colour may arrive as '#rrggbb' or as [r,g,b]; B.box only understands the array, and a
+     string silently became NaN - which is why a fence came out blue and a lawn came out black */
+  if(typeof col==='string') col=HC(col);
+  B.box(x,y,z,w,h,d,col,ry);
+}
 function fenceLine(x0,z0,x1,z1,col,step){
   step=step||2.2;
   const L=Math.hypot(x1-x0,z1-z0), n=Math.max(1,Math.round(L/step));
@@ -1205,7 +1213,6 @@ function perimeter(col){
   fenceLine(-A,-A,-A,A,col); fenceLine(A,-A,A,A,col);
 }
 
-
 /* a slat bench built from boxes: scenery, not a disguise target */
 function bench(x,z,ry){
   ry=ry||0; const wood=[0.72,0.52,0.32], dark=[0.40,0.42,0.46];
@@ -1216,179 +1223,774 @@ function bench(x,z,ry){
   solid(x,z,Math.abs(Math.cos(ry))*1.8+Math.abs(Math.sin(ry))*0.5,Math.abs(Math.cos(ry))*0.5+Math.abs(Math.sin(ry))*1.8,0.85);
 }
 
-/* ================= stadium ================= */
-function buildStadium(){
-  resetWorld(); ARENA=13; SKY=[0.60,0.76,0.93];
-  const turfA=[0.17,0.44,0.21], turfB=[0.20,0.49,0.24], line=[0.93,0.95,0.92];
-  const concrete=[0.62,0.62,0.60], seatA=[0.20,0.42,0.78], seatB=[0.86,0.80,0.30];
-  const steel=[0.72,0.76,0.80];
-  for(let i=0;i<11;i++){
-    const z=-12.6+2.4*i;
-    block(0,-0.15,z,25,0.30,2.4,i%2?turfA:turfB);
+/* ================= the layout kit ================= */
+let FOGC=0.28;                       /* fog per map: the open maps need to see further */
+const MK={
+  grass:'#7cc25a', grass2:'#72b851', grass3:'#69ad4a',
+  path:'#cbb188', path2:'#c1a67c', kerb:'#a48c5f',
+  wood:'#c98f5a', woodDark:'#a9724a', wood2:'#d9a06a',
+  cream:'#f6e9d2', stone:'#cfc4a9', stone2:'#bdb093',
+  coral:'#ff8f7a', pink:'#ff9dc0', sky:'#7fd4f0', mint:'#9be6b8',
+  lemon:'#ffe07a', lilac:'#c9a8f0', red:'#e8735c', blue:'#6fa8e8',
+  leaf1:'#5fbf5a', leaf2:'#6fce66', leaf3:'#4fa84c',
+  white:'#fffdf6', dark:'#4a4038', water:'#5fc8e8', water2:'#7fd8f0'
+};
+function HC(h){
+  /* the light rig adds ambient 0.58 on top of a 0.8 sun, so a colour near white clips and the
+     surface reads as a blank sheet. every map colour is pulled down a touch on the way in. */
+  const c=C_(h);
+  return [c[0]*0.90,c[1]*0.90,c[2]*0.90];
+}
+function shade(c,k){ return [Math.min(1,c[0]*k),Math.min(1,c[1]*k),Math.min(1,c[2]*k)]; }
+function groundPlane(A,col){ block(0,-0.16,0,A*2,0.32,A*2,col); }
+/* one flat paved area with a lighter kerb round it */
+function pave(cx,cz,w,d,col,edge){
+  block(cx,0.01,cz,w,0.06,d,col);
+  if(edge){
+    block(cx,0.015,cz-d/2+0.16,w,0.05,0.32,edge);
+    block(cx,0.015,cz+d/2-0.16,w,0.05,0.32,edge);
+    block(cx-w/2+0.16,0.015,cz,0.32,0.05,d,edge);
+    block(cx+w/2-0.16,0.015,cz,0.32,0.05,d,edge);
   }
-  /* markings */
-  block(0,0.02,-11.6,23,0.04,0.14,line); block(0,0.02,11.6,23,0.04,0.14,line);
-  block(-11.6,0.02,0,0.14,0.04,23,line); block(11.6,0.02,0,0.14,0.04,23,line);
-  block(0,0.02,0,23,0.04,0.14,line);
-  for(let k=0;k<30;k++){ const a=k/30*Math.PI*2; block(Math.cos(a)*3.3,0.02,Math.sin(a)*3.3,0.36,0.04,0.36,line,a); }
-  block(0,0.02,0,0.30,0.04,0.30,line);
-  /* goals */
-  const goal=(gz,dir)=>{
-    block(-2.4,1.10,gz,0.14,2.20,0.14,steel); block(2.4,1.10,gz,0.14,2.20,0.14,steel);
-    block(0,2.20,gz,4.95,0.14,0.14,steel);
-    for(let i=1;i<5;i++) block(-2.4+i*0.96,1.10,gz-dir*0.35,0.05,2.10,0.05,steel);
-    solid(-2.4,gz,0.4,0.4,2.2); solid(2.4,gz,0.4,0.4,2.2);
-    /* penalty box */
-    block(0,0.02,gz-dir*3.0,9.0,0.04,0.14,line); block(0,0.02,gz-dir*6.0,12.0,0.04,0.14,line);
-    block(-4.5,0.02,gz-dir*3.0,0.14,0.04,6.0,line); block(4.5,0.02,gz-dir*3.0,0.14,0.04,6.0,line);
-    block(-6.0,0.02,gz-dir*6.0,0.14,0.04,6.0,line); block(6.0,0.02,gz-dir*6.0,0.14,0.04,6.0,line);
-  };
-  goal(-11.9,-1); goal(11.9,1);
-  /* stands: three tiers on the two long sides, seats in club colours */
-  for(const sx of [-1,1]){
-    for(let t=0;t<3;t++){
-      const x=sx*(12.0+t*0.9), h=0.45+t*0.45;
-      block(x,h/2,0,0.9,h,25,concrete);
-      for(let i=0;i<11;i++){
-        const z=-10.5+i*2.1;
-        block(x,h+0.22,z,0.55,0.14,0.9,(i+t)%2?seatA:seatB);
-      }
-      solid(x,0,0.9,25,h);
+}
+/* a street: paving, two kerbs, and dashes down the middle at even spacing */
+function roadZ(cx,z0,z1,w,col,dash){
+  const L=z1-z0, cz=(z0+z1)/2;
+  block(cx,0.01,cz,w,0.06,L,col);
+  block(cx-w/2+0.14,0.03,cz,0.28,0.07,L,MK.kerb);
+  block(cx+w/2-0.14,0.03,cz,0.28,0.07,L,MK.kerb);
+  if(dash) for(let z=z0+1.6;z<z1-1.2;z+=3.2) block(cx,0.05,z,0.22,0.06,1.3,dash);
+}
+function roadX(cz,x0,x1,w,col,dash){
+  const L=x1-x0, cx=(x0+x1)/2;
+  block(cx,0.01,cz,L,0.06,w,col);
+  block(cx,0.03,cz-w/2+0.14,L,0.07,0.28,MK.kerb);
+  block(cx,0.03,cz+w/2-0.14,L,0.07,0.28,MK.kerb);
+  if(dash) for(let x=x0+1.6;x<x1-1.2;x+=3.2) block(x,0.05,cz,1.3,0.06,0.22,dash);
+}
+/* a paved yard: square slabs in two shades, laid on a fixed grid */
+function paveGrid(cx,cz,w,d,tile,colA,colB){
+  tile=tile||4.0;
+  block(cx,-0.02,cz,w,0.08,d,'#6f7276');
+  const nx=Math.max(1,Math.round(w/tile)), nz=Math.max(1,Math.round(d/tile));
+  const tw=w/nx, td=d/nz;
+  for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){
+    const c=((i+j)%2)?colA:colB;
+    block(cx-w/2+tw*(i+0.5),0.01,cz-d/2+td*(j+0.5),tw-0.10,0.06,td-0.10,c);
+  }
+}
+/* a round plaza: three rings and a medallion, so the eye lands on the centre */
+function plaza(cx,cz,r,col){
+  /* the ring shades must not clip: a plaza drawn at full brightness reads as a white sheet */
+  const pc=(typeof col==='string')?HC(col):[col[0]*0.90,col[1]*0.90,col[2]*0.90];
+  for(let k=0;k<3;k++) B.prism(cx,0.01+k*0.005,cz,r*(1-k*0.29),0.07,18,(k%2)?pc:shade(pc,1.02));
+  B.prism(cx,0.06,cz,r*0.16,0.05,10,C_(MK.stone2));
+}
+/* a tree: box trunk, three stacked prisms. only the trunk collides, so the camera
+   never fights the canopy. */
+function treeAt(x,z,s,seed){
+  s=s||1; seed=seed||0;
+  slab(B,x,0.55*s,z,0.28*s,1.10*s,0.28*s,MK.woodDark,0,0.04);
+  const y0=0.95*s, w=seed?0.96+((seed*37)%7)/70:1;
+  B.prism(x,y0,z,1.02*s*w,0.72*s,8,HC(MK.leaf1),0.4+seed*0.3);
+  B.prism(x,y0+0.60*s,z,0.80*s*w,0.60*s,8,HC(MK.leaf2),0.9+seed*0.3);
+  B.prism(x,y0+1.08*s,z,0.54*s*w,0.50*s,8,HC(MK.leaf3),1.4+seed*0.3);
+  SOLIDS.push({x0:x-0.20*s,x1:x+0.20*s,z0:z-0.20*s,z1:z+0.20*s,h:2.2*s});
+}
+function bushAt(x,z,s){
+  s=s||1;
+  B.prism(x,0.0,z,0.55*s,0.46*s,7,HC(MK.leaf1),0.3);
+  B.prism(x,0.30*s,z,0.38*s,0.34*s,7,HC(MK.leaf2),1.1);
+  SOLIDS.push({x0:x-0.30*s,x1:x+0.30*s,z0:z-0.30*s,z1:z+0.30*s,h:0.8*s});
+}
+/* evenly spaced trees on a straight line, alternating size: a planted avenue */
+function treeLine(x0,z0,x1,z1,n,s){
+  n=Math.max(1,n|0);
+  for(let i=0;i<n;i++){
+    const t=n===1?0.5:i/(n-1);
+    treeAt(x0+(x1-x0)*t, z0+(z1-z0)*t, (s||1)*(i%2?0.94:1.06), i+1);
+  }
+}
+function lampAt(x,z,h){
+  h=h||3.2;
+  block(x,0.05,z,0.30,0.10,0.30,HC(MK.stone2));
+  block(x,h/2,z,0.13,h,0.13,HC(MK.stone2));
+  block(x,h+0.10,z,0.42,0.22,0.42,HC(MK.lemon));
+  block(x,h+0.24,z,0.26,0.10,0.26,HC(MK.stone2));
+  SOLIDS.push({x0:x-0.16,x1:x+0.16,z0:z-0.16,z1:z+0.16,h:h});
+}
+function flowerBed(cx,cz,w,d,col){
+  block(cx,0.06,cz,w,0.12,d,HC(MK.stone2));
+  const nx=Math.max(1,Math.round(w/0.7)), nz=Math.max(1,Math.round(d/0.7));
+  for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){
+    const x=cx-w/2+0.35+i*(w/nx), z=cz-d/2+0.35+j*(d/nz);
+    block(x,0.18,z,0.05,0.16,0.05,HC(MK.leaf2));
+    block(x,0.28,z,0.13,0.13,0.13,HC((i+j)%2?col:MK.lemon));
+  }
+  SOLIDS.push({x0:cx-w/2,x1:cx+w/2,z0:cz-d/2,z1:cz+d/2,h:0.4});
+}
+
+/* a market stall: four posts, a counter, a striped awning, crates behind */
+function stallAt(x,z,ry,w,ca,cb){
+  w=w||2.6;
+  const co=Math.cos(ry), si=Math.sin(ry);
+  const P=(dx,dz)=>[x+dx*co+dz*si, z-dx*si+dz*co];
+  const post=(dx,dz)=>{ const p=P(dx,dz); block(p[0],1.05,p[1],0.12,2.1,0.12,HC(MK.woodDark)); };
+  post(-w/2+0.2,0.55); post(w/2-0.2,0.55); post(-w/2+0.2,-0.55); post(w/2-0.2,-0.55);
+  const c=P(0,0.10);
+  slab(B,c[0],0.78,c[1],w-0.1,0.16,1.05,MK.wood2,ry,0.05);
+  slab(B,c[0],0.40,c[1],w-0.3,0.72,0.85,MK.wood,ry,0.05);
+  /* the awning: stripes across the front, then a scalloped lip */
+  const n=Math.max(4,Math.round(w/0.34));
+  for(let i=0;i<n;i++){
+    const dx=-w/2+(i+0.5)*(w/n), p=P(dx,0);
+    block(p[0],2.16,p[1],(w/n)-0.02,0.10,1.55,HC(i%2?ca:cb),ry);
+  }
+  const lip=P(0,0.78);
+  block(lip[0],2.02,lip[1],w,0.22,0.10,HC(ca),ry);
+  /* a little sign board over the counter */
+  const sg=P(0,-0.62);
+  block(sg[0],2.55,sg[1],w*0.7,0.42,0.08,HC(MK.cream),ry);
+  const back=P(0,-0.95);
+  block(back[0],0.35,back[1],w*0.8,0.7,0.55,HC(MK.woodDark),ry);
+  SOLIDS.push({x0:x-w/2,x1:x+w/2,z0:z-1.0,z1:z+0.9,h:2.2});
+  OCCL.push({x0:x-w/2,x1:x+w/2,y0:2.0,y1:2.3,z0:z-1.0,z1:z+0.9});
+}
+/* a building: plinth, body, overhanging roof, and a window grid on the named faces */
+function bldg(cx,cz,w,d,h,body,roof,faces,winCol){
+  slab(B,cx,0.14,cz,w+0.3,0.28,d+0.3,MK.stone,0,0.05);
+  slab(B,cx,h/2,cz,w,h,d,body,0,0.06);
+  slab(B,cx,h+0.16,cz,w+0.7,0.32,d+0.7,roof,0,0.07);
+  block(cx,h-0.28,cz,w+0.16,0.18,d+0.16,HC(MK.cream));
+  const wc=HC(winCol||'#bfe6f2'), fr=HC(MK.cream);
+  for(const f of faces||[]){
+    const along=(f==='+x'||f==='-x')?d:w;
+    const n=Math.max(2,Math.floor(along/2.2));
+    const rows=Math.max(1,Math.floor((h-0.9)/1.6));
+    for(let i=0;i<n;i++) for(let j=0;j<rows;j++){
+      const t=(i+0.5)/n-0.5, y=1.1+j*1.6;
+      if(f==='+x'){ block(cx+w/2+0.04,y,cz+t*along*0.86,0.10,1.05,1.15,fr); block(cx+w/2+0.09,y,cz+t*along*0.86,0.06,0.85,0.95,wc); }
+      if(f==='-x'){ block(cx-w/2-0.04,y,cz+t*along*0.86,0.10,1.05,1.15,fr); block(cx-w/2-0.09,y,cz+t*along*0.86,0.06,0.85,0.95,wc); }
+      if(f==='+z'){ block(cx+t*along*0.86,y,cz+d/2+0.04,1.15,1.05,0.10,fr); block(cx+t*along*0.86,y,cz+d/2+0.09,0.95,0.85,0.06,wc); }
+      if(f==='-z'){ block(cx+t*along*0.86,y,cz-d/2-0.04,1.15,1.05,0.10,fr); block(cx+t*along*0.86,y,cz-d/2-0.09,0.95,0.85,0.06,wc); }
     }
   }
+  solid(cx,cz,w,d,h);
+}
+/* a gateway: two pillars, a beam, and a name board */
+function arch(cx,cz,w,h,col){
+  const p=w/2;
+  block(cx-p,h/2,cz,0.42,h,0.42,HC(col)); block(cx+p,h/2,cz,0.42,h,0.42,HC(col));
+  block(cx,h,cz,w+0.7,0.34,0.5,HC(col));
+  block(cx,h+0.34,cz,w*0.62,0.5,0.16,HC(MK.cream));
+  SOLIDS.push({x0:cx-p-0.21,x1:cx-p+0.21,z0:cz-0.21,z1:cz+0.21,h:h});
+  SOLIDS.push({x0:cx+p-0.21,x1:cx+p+0.21,z0:cz-0.21,z1:cz+0.21,h:h});
+}
+/* a string of bulbs between two points: the one bit of decoration that reads at night */
+function stringLights(x0,z0,x1,z1,y,n,col){
+  n=n||10;
+  for(let i=1;i<n;i++){
+    const t=i/n, x=x0+(x1-x0)*t, z=z0+(z1-z0)*t;
+    const sag=Math.sin(t*Math.PI)*0.45;
+    block(x,y-sag,z,0.14,0.14,0.14,HC(col||MK.lemon));
+  }
+}
+
+/* ================= stadium ================= */
+function buildStadium(){
+  resetWorld(); ARENA=16; SKY=[0.66,0.83,0.95]; FOGC=0.22;
+  const turfA=HC('#3f9b4e'), turfB=HC('#48a958'), line=HC('#f4f7f0');
+  const seatA=HC('#4f7fe0'), seatB=HC('#ffd75e'), steel=HC('#cfd8e0'), conc=HC('#cfcac0');
+  groundPlane(16,MK.grass3);
+  /* the pitch: stripes down the long axis, all the same width */
+  for(let i=0;i<6;i++) block(0,-0.05,-6.25+i*2.5,22,0.30,2.5,i%2?turfA:turfB);
+  block(0,0.02,-7.2,22.4,0.05,0.18,line); block(0,0.02,7.2,22.4,0.05,0.18,line);
+  block(-11.2,0.02,0,0.18,0.05,14.6,line); block(11.2,0.02,0,0.18,0.05,14.6,line);
+  block(0,0.02,0,0.18,0.05,14.6,line);
+  for(let k=0;k<24;k++){ const a=k/24*Math.PI*2; block(Math.cos(a)*3.0,0.03,Math.sin(a)*3.0,0.34,0.05,0.34,line,a); }
+  block(0,0.03,0,0.32,0.05,0.32,line);
+  /* goals at both ends, with their boxes */
+  for(const sx of [-1,1]){
+    const gx=sx*10.9;
+    block(gx,1.15,-2.3,0.16,2.30,0.16,steel); block(gx,1.15,2.3,0.16,2.30,0.16,steel);
+    block(gx,2.30,0,0.16,0.16,4.7,steel);
+    for(let i=1;i<5;i++) block(gx,1.15,-2.3+i*0.92,0.06,2.20,0.06,steel);
+    SOLIDS.push({x0:gx-0.12,x1:gx+0.12,z0:-2.4,z1:-2.2,h:2.3});
+    SOLIDS.push({x0:gx-0.12,x1:gx+0.12,z0:2.2,z1:2.4,h:2.3});
+    block(gx+sx*1.8,0.02,-3.6,0.16,0.05,7.2,line);
+    block(gx+sx*4.2,0.02,-5.0,0.16,0.05,10.0,line);
+    block(gx+sx*4.2,0.02,-5.0,4.4,0.05,0.16,line);
+    block(gx+sx*4.2,0.02,5.0,4.4,0.05,0.16,line);
+  }
+  /* stands: three tiers on the long sides, two behind the goals, seats in two colours */
   for(const sz of [-1,1]){
+    for(let t=0;t<3;t++){
+      const z=sz*(8.6+t*1.0), h=0.5+t*0.5;
+      block(0,h/2,z,25,h,1.0,conc);
+      for(let i=0;i<10;i++) block(-11+i*2.4,h+0.26,z,1.1,0.16,0.62,(i+t)%2?seatA:seatB);
+      SOLIDS.push({x0:-12.5,x1:12.5,z0:z-0.5,z1:z+0.5,h:h});
+    }
+  }
+  for(const sx of [-1,1]){
     for(let t=0;t<2;t++){
-      const z=sz*(12.0+t*0.9), h=0.45+t*0.45;
-      block(0,h/2,z,19,h,0.9,concrete);
-      solid(0,z,19,0.9,h);
+      const x=sx*(12.4+t*1.0), h=0.5+t*0.5;
+      block(x,h/2,0,1.0,h,16.0,conc);
+      SOLIDS.push({x0:x-0.5,x1:x+0.5,z0:-8,z1:8,h:h});
     }
   }
   /* floodlights on the four corners */
   for(const sx of [-1,1]) for(const sz of [-1,1]){
-    const x=sx*11.0, z=sz*11.0;
-    block(x,3.2,z,0.22,6.4,0.22,steel);
-    block(x,6.6,z,1.6,0.22,0.5,steel);
-    block(x,6.8,z,1.3,0.30,0.30,[1.0,0.97,0.80]);
-    solid(x,z,0.7,0.7,6.4);
+    const x=sx*13.6, z=sz*10.0;
+    block(x,3.4,z,0.26,6.8,0.26,steel);
+    block(x,6.9,z,1.9,0.24,0.6,steel);
+    block(x,7.15,z,1.5,0.34,0.34,HC('#fff6c8'));
+    SOLIDS.push({x0:x-0.35,x1:x+0.35,z0:z-0.35,z1:z+0.35,h:6.8});
   }
-  /* dugouts and benches along the touchline */
+  /* dugouts on the touchline, benches outside them, a flag at each corner */
   for(const sx of [-1,1]){
-    const x=sx*9.2;
-    block(x,0.85,-4.2,0.25,1.7,3.4,[0.30,0.34,0.40]);
-    block(x,1.75,-4.2,1.5,0.16,3.6,[0.26,0.30,0.36]);
-    solid(x,-4.2,1.5,3.6,1.75);
-    bench(x+0.5, -4.2, Math.PI/2);
-    bench(x-0.6, 3.0, Math.PI/2);
+    const x=sx*4.6, z=-9.2;
+    block(x,0.85,z,3.4,1.7,0.22,HC('#3d4a5a')); block(x,1.75,z,3.6,0.16,1.4,HC('#33404e'));
+    SOLIDS.push({x0:x-1.8,x1:x+1.8,z0:z-0.7,z1:z+0.7,h:1.75});
+    bench(x, z+1.2, 0);
+    bench(x, 9.6, 0);
   }
-  putProp('box',-6.2,-6.0,1.1,0.3); putProp('box',6.2,6.2,1.1,-0.4);
-  putProp('bin',-8.6,7.4,1,0); putProp('bin',8.6,-7.4,1,0);
-  putProp('ball',0.9,0.9,1,0); putProp('ball',-1.4,2.2,1,0);
-  putProp('box',-7.6,-8.2,1,0.2); putProp('box',7.8,8.0,1,0.2);
-  putProp('stool',3.4,-7.2,1,0); putProp('stool',-3.4,7.2,1,0);
-  perimeter([0.55,0.58,0.62]);
-  ROOMS=[{x:0,z:-10},{x:0,z:10},{x:-9,z:0},{x:9,z:0},{x:0,z:0},
-         {x:-8,z:-8},{x:8,z:8},{x:-8,z:8},{x:8,z:-8}];
-  for(const r of ROOMS){ r.x0=r.x-2; r.x1=r.x+2; r.z0=r.z-2; r.z1=r.z+2; }
-  BASE={x:0,z:9.5};
+  for(const sx of [-1,1]) for(const sz of [-1,1]){
+    const x=sx*11.4, z=sz*7.6;
+    block(x,1.4,z,0.12,2.8,0.12,steel);
+    block(x,2.5,z+sz*0.35,0.9,0.5,0.06,sz>0?HC(MK.red):HC(MK.lemon));
+    SOLIDS.push({x0:x-0.1,x1:x+0.1,z0:z-0.1,z1:z+0.1,h:2.8});
+  }
+  /* trees outside the fence, on a planted avenue down both ends */
+  treeLine(-14.6,-9,-14.6,9,5,1.0); treeLine(14.6,-9,14.6,9,5,1.0);
+  /* hiding spots, in pairs and threes along the walkway, never loose in the middle */
+  putProp('box',-8.4,10.4,1.1,0.3); putProp('box',-7.0,10.6,0.9,-0.2); putProp('box',-7.7,11.6,1.0,0.6);
+  putProp('box',8.4,10.4,1.1,-0.3); putProp('box',9.8,10.6,0.9,0.2); putProp('box',9.1,11.6,1.0,-0.5);
+  putProp('bin',-10.8,-10.6,1,0); putProp('bin',10.8,-10.6,1,0);
+  putProp('bin',-10.8,10.6,1,0); putProp('bin',10.8,10.6,1,0);
+  putProp('ball',0.6,0.9,1,0); putProp('ball',-1.2,-1.6,1,0); putProp('ball',0.2,-3.4,1,0);
+  putProp('stool',-4.2,-5.6,1,0); putProp('stool',4.2,5.6,1,0);
+  putProp('plant',-11.6,4.2,1,0); putProp('plant',11.6,-4.2,1,0);
+  putProp('sack',-9.6,7.4,1,0.4); putProp('sack',9.6,-7.4,1,-0.4);
+  putProp('jar',-6.0,-10.2,1,0); putProp('jar',6.0,10.2,1,0);
+  perimeter(MK.stone2);
+  ROOMS=[{x:0,z:0},{x:-8,z:0},{x:8,z:0},{x:-8,z:6},{x:8,z:-6},{x:0,z:6},{x:0,z:-6},
+         {x:-11,z:-8},{x:11,z:8},{x:-4,z:-4},{x:4,z:4},{x:-11,z:8},{x:11,z:-8}];
+  for(const r of ROOMS){ r.x0=r.x-2.2; r.x1=r.x+2.2; r.z0=r.z-2.2; r.z1=r.z+2.2; }
+  BASE={x:0,z:4.2};
 }
 
 /* ================= school yard ================= */
 function buildSchool(){
-  resetWorld(); ARENA=12; SKY=[0.74,0.80,0.86];
-  const asphalt=[0.44,0.44,0.45], asphalt2=[0.48,0.48,0.49], paint=[0.92,0.86,0.30];
-  const wallC=[0.93,0.90,0.82], trim=[0.70,0.55,0.38], glass=[0.62,0.78,0.86];
-  for(let i=0;i<8;i++) block(0,-0.15,-10.5+i*3,24,0.30,3, i%2?asphalt:asphalt2);
-  /* painted play lines and a hopscotch grid */
-  block(0,0.02,0,20,0.04,0.16,paint); block(0,0.02,-8.0,20,0.04,0.16,paint);
-  for(let i=0;i<5;i++) block(-6+i*2.4,0.02,-4.0,0.16,0.04,8.0,paint);
-  for(let i=0;i<7;i++) block(4.2+ (i%2?0.5:0),0.02,-2.6+i*0.7,0.9,0.04,0.6,paint);
-  /* the school building along the -x side: wall, windows, doors */
-  block(-11.2,1.7,-1.0,0.6,3.4,22,wallC);
-  solid(-11.2,0,1.2,22,3.4);
-  for(let i=0;i<7;i++){
-    const z=-10+i*3.2;
-    block(-10.85,2.0,z,0.10,1.1,1.5,glass);
-    block(-10.85,0.55,z,0.12,1.0,1.6,trim);
-  }
-  block(-10.8,3.5,0,1.4,0.25,22,trim);
-  /* the gate at +z and a low wall round the rest */
-  block(0,0.9,11.4,10,1.8,0.5,[0.86,0.84,0.78]); solid(0,11.4,10,0.5,1.8);
-  block(-8,0.9,11.4,7,1.8,0.5,[0.86,0.84,0.78]); solid(-8,11.4,7,0.5,1.8);
-  block(8,0.9,11.4,7,1.8,0.5,[0.86,0.84,0.78]); solid(8,11.4,7,0.5,1.8);
-  block(0,1.9,11.4,3.4,0.20,0.5,trim);
-  block(-3.6,1.1,11.4,0.28,2.2,0.28,trim); block(3.6,1.1,11.4,0.28,2.2,0.28,trim);
-  /* basketball hoop on a pole */
-  block(6.4,2.0,-6.4,0.24,4.0,0.24,[0.55,0.57,0.60]);
-  block(6.4,3.9,-5.9,0.16,1.1,1.7,[0.95,0.95,0.93]);
-  block(6.4,3.55,-5.05,0.10,0.10,0.10,[0.90,0.42,0.25]);
-  solid(6.4,-6.4,0.7,0.7,4.0);
-  /* a shed, a tree, benches, a tap */
-  block(-4.0,1.2,7.0,3.2,2.4,2.6,[0.62,0.50,0.38]); solid(-4.0,7.0,3.2,2.6,2.4);
-  block(-4.0,2.5,7.0,3.6,0.22,3.0,[0.45,0.36,0.28]);
-  block(2.2,1.6,6.6,0.34,3.2,0.34,[0.42,0.32,0.22]);
-  block(2.2,3.4,6.6,2.6,1.6,2.6,[0.28,0.52,0.28]);
-  solid(2.2,6.6,0.7,0.7,3.2);
-  bench(-7.6,5.4,Math.PI/2);
-  bench(-7.6,-3.0,Math.PI/2);
-  bench(4.0,4.0,0);
-  putProp('bin',-1.2,4.4,1,0); putProp('bin',5.6,-1.0,1,0);
-  putProp('box',8.4,8.6,1.1,0.3); putProp('box',-8.8,-8.8,1.1,-0.2);
-  putProp('ball',0.6,-1.4,1,0); putProp('stool',-2.0,-6.0,1,0); putProp('stool',-2.8,-6.0,1,0);
-  putProp('box',9.0,-8.4,1,0.4);
-  perimeter([0.80,0.78,0.72]);
-  ROOMS=[{x:-7,z:-6},{x:-7,z:2},{x:-7,z:8},{x:2,z:6},{x:6,z:-6},{x:0,z:0},{x:6,z:6},{x:-1,z:-8}];
-  for(const r of ROOMS){ r.x0=r.x-2; r.x1=r.x+2; r.z0=r.z-2; r.z1=r.z+2; }
-  BASE={x:0,z:5};
+  resetWorld(); ARENA=15; SKY=[0.78,0.86,0.94]; FOGC=0.24;
+  const asA=HC('#7f8286'), asB=HC('#888b8f'), paint=HC('#e8c94a'), wallC=HC('#fdf3df'), trim=HC('#d8b48c');
+  groundPlane(15,MK.grass3);
+  paveGrid(0,0,26,24,4.4,'#7f8286','#888b8f');
+  block(0,0.03,-12.2,26,0.06,0.3,MK.stone2); block(0,0.03,12.2,26,0.06,0.3,MK.stone2);
+  /* the school: one long block along -x, windows in a row, a clock over the door */
+  bldg(-11.6,0,5.0,23,4.6,HC('#fdf3df'),HC('#e8735c'),['+x'],'#bfe6f2');
+  block(-8.9,0.20,0,1.6,0.40,2.6,HC(trim));
+  block(-8.95,1.55,0,0.14,2.6,2.4,HC(MK.woodDark));
+  block(-9.0,3.9,0,0.10,0.9,0.9,HC(MK.cream)); block(-8.94,3.9,0,0.08,0.7,0.7,HC(MK.dark));
+  /* painted play lines: a track down the middle, a hopscotch grid, a goal box */
+  block(0,0.03,0,0.16,0.04,22,paint);
+  block(-3,0.03,0,0.16,0.04,22,paint);
+  for(let i=0;i<7;i++) block(3.4+(i%2?0.55:0),0.04,-3.2+i*0.9,1.0,0.04,0.75,paint);
+  for(let i=0;i<4;i++) block(-6+i*1.5,0.04,8.6,0.12,0.04,3.2,paint);
+  block(-2.25,0.04,10.2,7.5,0.04,0.12,paint);
+  /* hoop on a pole, the shed, the tap */
+  block(9.6,2.1,-8.6,0.24,4.2,0.24,HC('#b9c0c6'));
+  block(9.6,3.95,-8.05,0.16,1.1,1.7,HC('#fffdf6'));
+  block(9.6,3.6,-7.2,0.10,0.10,0.10,HC(MK.red));
+  block(9.6,3.56,-7.2,0.44,0.04,0.44,HC(MK.red));
+  SOLIDS.push({x0:9.3,x1:9.9,z0:-8.9,z1:-8.3,h:4.2});
+  bldg(6.4,11.2,3.4,2.6,2.4,HC('#c9a06a'),HC('#8d6a44'),[],null);
+  block(2.0,1.7,10.6,0.30,3.4,0.30,HC(MK.woodDark));
+  block(2.0,3.5,10.6,2.4,1.5,2.4,HC('#5fbf5a')); block(2.0,3.5,10.6,2.0,1.1,2.0,HC('#6fce66'));
+  SOLIDS.push({x0:1.8,x1:2.2,z0:10.4,z1:10.8,h:3.4});
+  /* benches face the school in a row, trees line the far side, flowers at the base */
+  for(const z of [-9.5,-4.5,0.5,5.5]) bench(-5.6,z,Math.PI/2);
+  treeLine(11.2,-11,11.2,7,5,1.0);
+  for(const z of [-10,-5,0,5,10]) flowerBed(-8.6,z,0.9,2.6,MK.coral);
+  for(const x of [-3.4,3.4]) flowerBed(x,12.6,2.6,0.9,MK.pink);
+  /* the gate at +z, with the wall running away from it */
+  arch(0,14.0,4.0,3.0,MK.blue);
+  block(-8,0.9,14.0,8.0,1.8,0.4,HC(MK.stone2)); SOLIDS.push({x0:-12,x1:-4,z0:13.8,z1:14.2,h:1.8});
+  block(8,0.9,14.0,8.0,1.8,0.4,HC(MK.stone2));  SOLIDS.push({x0:4,x1:12,z0:13.8,z1:14.2,h:1.8});
+  /* hiding spots: crates by the shed, sacks by the tap, bins at the gate */
+  putProp('box',4.4,9.6,1.1,0.3); putProp('box',5.0,8.6,0.9,-0.4); putProp('box',3.6,8.4,1.0,0.5);
+  putProp('box',-9.2,10.4,1.1,-0.2); putProp('box',-10.2,9.4,0.9,0.4);
+  putProp('sack',1.2,9.4,1,0.3); putProp('sack',2.6,8.6,1,-0.3);
+  putProp('bin',-6.0,12.4,1,0); putProp('bin',6.0,12.4,1,0);
+  putProp('bin',-12.6,-6.4,1,0); putProp('bin',-12.6,6.4,1,0);
+  putProp('ball',0.8,-1.2,1,0); putProp('ball',-1.4,-2.4,1,0);
+  putProp('stool',-2.4,-7.6,1,0); putProp('stool',-3.2,-7.6,1,0);
+  putProp('plant',-6.4,-11.0,1,0); putProp('plant',-6.4,11.0,1,0);
+  putProp('jar',8.8,3.4,1,0); putProp('jar',9.6,2.6,1,0);
+  putProp('vase',-6.8,2.6,1,0);
+  perimeter(MK.stone2);
+  ROOMS=[{x:-4,z:-6},{x:-4,z:0},{x:-4,z:6},{x:2,z:6},{x:6,z:-6},{x:0,z:0},{x:6,z:4},
+         {x:-1,z:-9},{x:9,z:-2},{x:9,z:8},{x:-9,z:-11},{x:-9,z:11}];
+  for(const r of ROOMS){ r.x0=r.x-2.2; r.x1=r.x+2.2; r.z0=r.z-2.2; r.z1=r.z+2.2; }
+  BASE={x:0,z:10.2};
 }
 
 /* ================= basketball court ================= */
 function buildCourt(){
-  resetWorld(); ARENA=10; SKY=[0.66,0.72,0.84];
-  const out=[0.36,0.38,0.42], courtA=[0.24,0.34,0.62], courtB=[0.30,0.40,0.70];
-  const line=[0.95,0.96,0.96], wood=[0.78,0.62,0.42], red=[0.72,0.26,0.24];
-  for(let i=0;i<7;i++) block(0,-0.15,-9+i*3,20,0.30,3,i%2?courtA:courtB);
-  /* the painted key, the circle, the three point arcs */
-  block(0,0.02,0,20,0.04,0.16,line); block(0,0.02,-9.4,20,0.04,0.16,line);
-  block(0,0.02,9.4,20,0.04,0.16,line);
-  block(-9.4,0.02,0,0.16,0.04,20,line); block(9.4,0.02,0,0.16,0.04,20,line);
-  block(0,0.03,0,0.30,0.04,0.30,line);
-  for(let k=0;k<26;k++){ const a=k/26*Math.PI*2; block(Math.cos(a)*2.2,0.03,Math.sin(a)*2.2,0.30,0.04,0.30,line,a); }
+  resetWorld(); ARENA=13; SKY=[0.70,0.80,0.92]; FOGC=0.24;
+  const courtA=HC('#3a6fc4'), courtB=HC('#4279cf'), line=HC('#f6f9ff'), red=HC('#e2695c');
+  const wood=HC('#d9a86a'), steel=HC('#b9c0c6');
+  groundPlane(13,MK.grass3);
+  for(let i=0;i<7;i++) block(0,-0.05,-9+i*3,20,0.30,3,i%2?courtA:courtB);
+  block(0,0.02,-9.4,20,0.05,0.18,line); block(0,0.02,9.4,20,0.05,0.18,line);
+  block(-9.4,0.02,0,0.18,0.05,19,line); block(9.4,0.02,0,0.18,0.05,19,line);
+  block(0,0.02,0,20,0.05,0.18,line);
+  for(let k=0;k<26;k++){ const a=k/26*Math.PI*2; block(Math.cos(a)*2.4,0.03,Math.sin(a)*2.4,0.32,0.05,0.32,line,a); }
   for(const sx of [-1,1]){
-    block(sx*7.2,0.03,0,3.0,0.04,4.2,red);
-    /* hoop */
-    const hx=sx*8.6;
-    block(hx,1.6,0,0.26,3.2,0.26,[0.52,0.54,0.58]);
-    block(hx-sx*0.35,3.15,0,0.12,1.05,1.80,[0.96,0.96,0.94]);
-    block(hx-sx*0.62,2.90,0,0.08,0.10,0.10,red);
-    block(hx-sx*0.62,2.86,0,0.42,0.04,0.42,red);
-    solid(hx,0,0.7,0.7,3.2);
+    block(sx*7.2,0.03,0,3.4,0.05,4.4,red);
+    const hx=sx*8.7;
+    block(hx,1.7,0,0.26,3.4,0.26,steel);
+    block(hx-sx*0.36,3.3,0,0.12,1.1,1.9,HC('#fffdf6'));
+    block(hx-sx*0.62,3.02,0,0.08,0.10,0.10,red);
+    block(hx-sx*0.62,2.98,0,0.44,0.04,0.44,red);
+    SOLIDS.push({x0:hx-0.35,x1:hx+0.35,z0:-0.35,z1:0.35,h:3.4});
   }
-  /* bleachers on one side, a bench and a ball rack on the other */
+  /* bleachers on the far side, three steps, the same width as the court */
   for(let t=0;t<3;t++){
-    const z=-7.6-t*0.9, h=0.45+t*0.45;
-    block(0,h/2,z,16,h,0.9,wood);
-    solid(0,z,16,0.9,h);
+    const z=-8.0-t*0.9, h=0.5+t*0.5;
+    block(0,h/2,z,18,h,0.9,wood);
+    SOLIDS.push({x0:-9,x1:9,z0:z-0.45,z1:z+0.45,h:h});
   }
-  bench(-7.2,6.4,Math.PI/2);
-  bench(7.2,6.4,Math.PI/2);
-  putProp('box',-6.4,-5.0,1.1,0.2); putProp('box',6.6,5.2,1.1,-0.3);
-  putProp('ball',0.0,1.2,1,0); putProp('ball',1.2,-0.8,1,0);
-  putProp('bin',-8.8,-2.0,1,0); putProp('bin',8.8,2.0,1,0);
-  putProp('box',-3.4,7.6,1,0.2); putProp('stool',3.6,7.4,1,0);
-  perimeter([0.46,0.48,0.52]);
-  ROOMS=[{x:-8,z:0},{x:8,z:0},{x:0,z:-8},{x:0,z:8},{x:0,z:0},{x:-6,z:6},{x:6,z:-6}];
-  for(const r of ROOMS){ r.x0=r.x-2; r.x1=r.x+2; r.z0=r.z-2; r.z1=r.z+2; }
-  BASE={x:0,z:7};
+  /* a bench at each end of the near side, a rack of balls between them */
+  bench(-7.6,7.6,Math.PI/2); bench(7.6,7.6,Math.PI/2);
+  block(0,0.5,8.0,1.6,1.0,0.5,HC(MK.woodDark)); SOLIDS.push({x0:-0.8,x1:0.8,z0:7.75,z1:8.25,h:1.0});
+  treeLine(-11.4,-8,-11.4,8,4,0.95); treeLine(11.4,-8,11.4,8,4,0.95);
+  /* hiding spots: crates under the bleachers, sacks by the rack */
+  putProp('box',-6.6,-6.2,1.1,0.2); putProp('box',6.6,-6.2,1.1,-0.2);
+  putProp('box',-5.4,-5.4,0.9,0.5); putProp('box',5.4,-5.4,0.9,-0.5);
+  putProp('box',-2.6,7.4,1.0,0.3); putProp('box',2.6,7.4,1.0,-0.3);
+  putProp('ball',0.0,1.6,1,0); putProp('ball',1.0,-1.4,1,0); putProp('ball',-1.4,-0.6,1,0);
+  putProp('ball',1.4,1.0,1,0);
+  putProp('bin',-9.8,-2.0,1,0); putProp('bin',9.8,2.0,1,0);
+  putProp('sack',-8.8,5.2,1,0.3); putProp('sack',8.8,-5.2,1,-0.3);
+  putProp('stool',3.4,7.6,1,0); putProp('stool',-3.4,7.6,1,0);
+  putProp('plant',-11.0,9.6,1,0); putProp('plant',11.0,-9.6,1,0);
+  putProp('jar',-10.4,9.8,1,0); putProp('jar',10.4,-9.8,1,0);
+  perimeter(MK.stone2);
+  ROOMS=[{x:-8,z:0},{x:8,z:0},{x:0,z:-6},{x:0,z:6},{x:0,z:0},{x:-6,z:6},{x:6,z:-6},
+         {x:-4,z:-4},{x:4,z:4},{x:-10,z:6},{x:10,z:-6}];
+  for(const r of ROOMS){ r.x0=r.x-2.2; r.x1=r.x+2.2; r.z0=r.z-2.2; r.z1=r.z+2.2; }
+  BASE={x:0,z:6.0};
+}
+
+/* ================= bazaar ================= */
+function buildBazaar(){
+  resetWorld(); ARENA=16; SKY=[0.93,0.85,0.72]; FOGC=0.20;
+  const sand=HC('#e6d3a8'), paveC=HC('#efe0bb'), dash=HC('#fff6de');
+  groundPlane(16,sand);
+  /* the spine: one street north to south, one cross street, a round plaza where they meet */
+  roadZ(0,-14,14,6,paveC,dash);
+  roadX(0,-12,12,5,paveC,dash);
+  plaza(0,0,4.8,'#d9c69c');
+  /* the fountain: basin, water, two tiers, and a jet */
+  B.prism(0,0.04,0,2.30,0.62,14,HC(MK.stone2));
+  B.prism(0,0.50,0,2.00,0.10,14,HC(MK.water));
+  B.prism(0,0.56,0,0.62,0.90,10,HC(MK.stone));
+  B.prism(0,1.42,0,1.05,0.16,12,HC(MK.stone2));
+  B.prism(0,1.55,0,0.70,0.06,12,HC(MK.water2));
+  B.prism(0,1.58,0,0.16,0.60,8,HC(MK.water2));
+  SOLIDS.push({x0:-2.3,x1:2.3,z0:-2.3,z1:2.3,h:1.6});
+  /* two rows of stalls facing the street, awnings in four colours that repeat */
+  const awn=[MK.coral,MK.mint,MK.lemon,MK.lilac];
+  let ai=0;
+  for(const sx of [-1,1]) for(const z of [-10.6,-6.6,6.6,10.6]){
+    stallAt(sx*5.6, z, sx>0?Math.PI/2:-Math.PI/2, 3.0, awn[ai%4], MK.cream); ai++;
+  }
+  /* crates stacked behind the stalls, always three, always in a triangle */
+  for(const sx of [-1,1]) for(const z of [-10.6,-6.6,6.6,10.6]){
+    const bx=sx*7.6;
+    block(bx,0.35,z-0.7,0.9,0.7,0.9,HC(MK.wood2));
+    block(bx,0.35,z+0.7,0.9,0.7,0.9,HC(MK.wood2));
+    block(bx,1.05,z,0.9,0.7,0.9,HC(MK.wood));
+    SOLIDS.push({x0:bx-0.45,x1:bx+0.45,z0:z-1.15,z1:z+1.15,h:1.4});
+  }
+  /* gates at both ends of the street, lamps down both sides, lights strung across */
+  arch(0,-13.6,6.0,3.4,MK.coral); arch(0,13.6,6.0,3.4,MK.coral);
+  for(const sx of [-1,1]) for(const z of [-12,-8,-4,4,8,12]) lampAt(sx*3.5,z,3.0);
+  for(const z of [-9,0,9]) stringLights(-3.5,z,3.5,z,3.2,9,MK.lemon);
+  /* trees on the four corners of the block, and a bed of flowers at the plaza edge */
+  for(const sx of [-1,1]) for(const sz of [-1,1]){
+    treeAt(sx*11.0,sz*11.0,1.15,3); treeAt(sx*11.0,sz*7.4,0.95,5);
+    treeAt(sx*7.4,sz*11.0,0.95,7);
+  }
+  for(const sx of [-1,1]) for(const sz of [-1,1]) flowerBed(sx*4.4,sz*4.4,1.6,1.6,sx*sz>0?MK.pink:MK.coral);
+  /* hiding spots sit in the stall rows, on the kerb, never loose in the road */
+  putProp('box',-5.0,-3.4,1.1,0.2); putProp('box',5.0,3.4,1.1,-0.2);
+  putProp('box',-6.4,-8.6,0.9,0.5); putProp('box',6.4,8.6,0.9,-0.5);
+  putProp('sack',-5.0,8.6,1,0.3); putProp('sack',5.0,-8.6,1,-0.3);
+  putProp('sack',-6.6,3.4,1,0.2); putProp('sack',6.6,-3.4,1,-0.2);
+  putProp('jar',-4.6,-9.2,1,0); putProp('jar',4.6,9.2,1,0);
+  putProp('jar',-2.6,3.2,1,0); putProp('jar',2.6,-3.2,1,0);
+  putProp('plant',-3.2,-5.6,1,0); putProp('plant',3.2,5.6,1,0);
+  putProp('vase',-3.2,5.6,1,0); putProp('vase',3.2,-5.6,1,0);
+  putProp('bin',-9.8,-1.4,1,0); putProp('bin',9.8,1.4,1,0);
+  putProp('bin',-1.4,11.2,1,0); putProp('bin',1.4,-11.2,1,0);
+  putProp('ball',-1.0,1.0,1,0); putProp('ball',1.2,-1.2,1,0);
+  putProp('stool',-5.2,1.8,1,0); putProp('stool',5.2,-1.8,1,0);
+  putProp('box',-9.0,5.0,1.0,0.4); putProp('box',9.0,-5.0,1.0,-0.4);
+  perimeter(MK.stone2);
+  ROOMS=[{x:0,z:0},{x:0,z:-11},{x:0,z:11},{x:-8,z:-8},{x:8,z:8},{x:-8,z:8},{x:8,z:-8},
+         {x:0,z:-5},{x:0,z:5},{x:-10,z:0},{x:10,z:0},{x:-5.6,z:-10.6},{x:5.6,z:10.6}];
+  for(const r of ROOMS){ r.x0=r.x-2.2; r.x1=r.x+2.2; r.z0=r.z-2.2; r.z1=r.z+2.2; }
+  BASE={x:0,z:10.8};
+}
+
+/* ================= farm ================= */
+function buildFarm(){
+  resetWorld(); ARENA=17; SKY=[0.74,0.88,0.98]; FOGC=0.16;
+  const soil=HC('#8a6242'), soil2=HC('#96704c'), barn=HC('#d9564a'), barnTrim=HC('#fdf3df');
+  groundPlane(17,MK.grass);
+  /* the barn and the silo on the west side, both facing the yard */
+  bldg(-10.6,-9.4,7.6,7.0,4.4,barn,barnTrim,['+x','+z'],'#ffe9b0');
+  block(-7.0,1.55,-9.4,0.14,3.1,3.0,HC(MK.woodDark));
+  block(-7.05,1.55,-9.4,0.08,2.7,2.6,HC('#f6d68a'));
+  block(-10.6,4.6,-9.4,7.8,0.5,7.2,HC('#fdf3df'));
+  B.prism(-13.4,0.0,-1.6,1.70,6.2,12,HC('#dfe6ea'));
+  for(let k=0;k<3;k++) B.prism(-13.4,0.4+k*2.0,-1.6,1.74,0.26,12,HC('#c2c9cd'));
+  B.prism(-13.4,6.2,-1.6,1.72,1.1,12,HC('#e8735c'));
+  SOLIDS.push({x0:-15.1,x1:-11.7,z0:-3.3,z1:0.1,h:7.0});
+  /* crop beds: five straight rows, plants at one metre, so it reads as a field */
+  for(let b=0;b<5;b++){
+    const z=-12.0+b*2.6;
+    block(2.0,0.06,z,15.0,0.14,1.5,b%2?soil:soil2);
+    for(let i=0;i<13;i++){
+      const x=-5.0+i*1.15;
+      block(x,0.30,z,0.07,0.30,0.07,HC(MK.leaf2));
+      B.prism(x,0.34,z,0.24,0.26,6,HC(MK.leaf1),i*0.4);
+      if(i%2===0) block(x,0.46,z,0.14,0.14,0.14,HC(b%2?MK.lemon:MK.coral));
+    }
+    SOLIDS.push({x0:-5.6,x1:9.6,z0:z-0.8,z1:z+0.8,h:0.4});
+  }
+  /* hay bales stacked three-two-one, the way a real stack sits */
+  const hx=12.6, hz=10.2;
+  for(let i=-1;i<=1;i++) block(hx+i*1.5,0.55,hz,1.4,1.1,1.4,HC('#e9c96a'));
+  for(let i=-1;i<=1;i+=2) block(hx+i*0.75,1.62,hz,1.4,1.1,1.4,HC('#e2c05f'));
+  block(hx,2.68,hz,1.4,1.1,1.4,HC('#e9c96a'));
+  SOLIDS.push({x0:hx-2.3,x1:hx+2.3,z0:hz-0.75,z1:hz+0.75,h:3.2});
+  /* the windmill: a tapered tower with four blades, the landmark you steer by */
+  B.prism(13.6,0.0,-12.4,1.60,5.6,10,HC('#f3e6c6'));
+  B.prism(13.6,5.6,-12.4,1.20,1.6,10,HC('#e8735c'));
+  for(let k=0;k<4;k++) block(13.6,6.2,-12.0,0.22,3.4,0.22,HC(MK.woodDark),k*Math.PI/4);
+  SOLIDS.push({x0:12.0,x1:15.2,z0:-14.0,z1:-10.8,h:7.2});
+  /* a scarecrow in the middle of the beds, a pond at the east gate */
+  block(1.0,0.9,1.2,0.16,1.8,0.16,HC(MK.woodDark));
+  block(1.0,1.55,1.2,1.6,0.16,0.16,HC(MK.woodDark));
+  block(1.0,1.85,1.2,0.5,0.5,0.5,HC('#f6d68a'));
+  block(1.0,1.55,1.2,0.7,0.7,0.5,HC(MK.red));
+  SOLIDS.push({x0:0.7,x1:1.3,z0:0.9,z1:1.5,h:2.2});
+  B.prism(8.4,0.0,5.6,2.4,0.30,14,HC(MK.water));
+  B.prism(8.4,0.02,5.6,1.7,0.32,14,HC(MK.water2));
+  for(let k=0;k<9;k++){ const a=k/9*Math.PI*2; block(8.4+Math.cos(a)*2.6,0.3,5.6+Math.sin(a)*2.6,0.12,0.6,0.12,HC(MK.leaf3)); }
+  SOLIDS.push({x0:5.9,x1:10.9,z0:3.1,z1:8.1,h:0.5});
+  /* the path from the gate to the barn, and a planted line along the east fence */
+  pave(0,10.5,4.0,11.0,MK.path,MK.kerb);
+  treeLine(15.0,-14,15.0,2,5,1.0);
+  for(const z of [-13.5,-8.0]) flowerBed(-4.0,z,1.6,1.6,MK.pink);
+  putProp('box',-4.6,-12.4,1.1,0.3); putProp('box',-3.4,-13.0,0.9,-0.4); putProp('box',-4.0,-11.4,1.0,0.5);
+  putProp('box',-5.6,-4.4,1.0,0.2); putProp('box',-4.8,-3.4,0.9,-0.3);
+  putProp('sack',-6.0,-11.4,1,0.2); putProp('sack',-6.8,-10.4,1,-0.2);
+  putProp('sack',11.4,8.4,1,0.3); putProp('sack',12.2,9.0,1,-0.3);
+  putProp('jar',-6.4,-13.4,1,0); putProp('jar',9.6,8.2,1,0);
+  putProp('plant',-9.0,-4.6,1,0); putProp('plant',-9.0,4.6,1,0);
+  putProp('bin',-1.6,13.0,1,0); putProp('bin',1.6,13.0,1,0);
+  putProp('ball',0.4,-1.2,1,0); putProp('stool',-2.0,8.0,1,0); putProp('stool',-2.0,9.2,1,0);
+  putProp('vase',4.2,8.0,1,0); putProp('vase',-6.0,2.2,1,0);
+  perimeter(MK.woodDark);
+  ROOMS=[{x:-4,z:-9},{x:2,z:-9},{x:6,z:-9},{x:-6,z:0},{x:0,z:4},{x:6,z:4},{x:0,z:-4},
+         {x:-9,z:6},{x:9,z:-4},{x:-1,z:12},{x:9,z:12},{x:-11,z:-1}];
+  for(const r of ROOMS){ r.x0=r.x-2.2; r.x1=r.x+2.2; r.z0=r.z-2.2; r.z1=r.z+2.2; }
+  BASE={x:0,z:13.0};
+}
+
+/* ================= train station ================= */
+function buildStation(){
+  resetWorld(); ARENA=17; SKY=[0.80,0.82,0.90]; FOGC=0.20;
+  const ballast=HC('#9a968c'), sleeper=HC('#7a5a3c'), rail=HC('#c9ced4');
+  const plat=HC('#cbc3ad'), yellow=HC('#ffd75e'), brick=HC('#e4a884');
+  groundPlane(17,'#b9b4a8');
+  /* the track runs the whole width, sleepers at a fixed pitch, two rails on top */
+  block(0,0.02,9.2,34,0.10,5.2,ballast);
+  for(let x=-16.4;x<=16.4;x+=1.3) block(x,0.10,9.2,0.42,0.14,2.8,sleeper);
+  block(0,0.22,8.2,34,0.14,0.14,rail); block(0,0.22,10.2,34,0.14,0.14,rail);
+  /* the train: three carriages, evenly spaced, with windows and a door each */
+  for(let c=0;c<3;c++){
+    const cx=-9.6+c*9.6;
+    slab(B,cx,1.55,9.2,8.4,2.9,2.9,HC(c===1?'#f0f4f8':'#e6ecf2'),0,0.10);
+    block(cx,2.55,9.2,8.6,0.42,3.0,HC('#3f6fb0'));
+    block(cx,0.75,9.2,8.6,0.30,3.0,HC('#3f6fb0'));
+    for(let i=0;i<4;i++){
+      const wx=cx-3.0+i*2.0;
+      block(wx,2.05,7.76,1.25,0.95,0.10,HC('#fdf3df'));
+      block(wx,2.05,7.72,1.02,0.72,0.06,HC('#8ecae6'));
+      block(wx,2.05,10.68,1.25,0.95,0.10,HC('#fdf3df'));
+      block(wx,2.05,10.72,1.02,0.72,0.06,HC('#8ecae6'));
+    }
+    block(cx+3.6,1.35,7.74,1.0,2.0,0.10,HC('#3f6fb0'));
+    block(cx,0.30,9.2,1.6,0.34,1.6,HC('#4a4f58'));
+    SOLIDS.push({x0:cx-4.2,x1:cx+4.2,z0:7.7,z1:10.7,h:3.0});
+  }
+  /* the platform: a painted strip with a yellow safety line and a kerb */
+  block(0,0.03,6.4,34,0.10,5.6,plat);
+  block(0,0.08,3.85,34,0.06,0.34,yellow);
+  block(0,0.10,3.6,34,0.16,0.24,HC(MK.stone2));
+  /* the station building on the far side, with a clock and a row of columns */
+  bldg(0,-8.6,17.0,6.0,5.0,brick,HC('#8d6a44'),['+z'],'#ffe9b0');
+  for(let i=-3;i<=3;i++){
+    const x=i*2.6;
+    block(x,1.55,-5.1,0.30,3.1,0.30,HC(MK.cream));
+    SOLIDS.push({x0:x-0.15,x1:x+0.15,z0:-5.25,z1:-4.95,h:3.1});
+  }
+  block(0,3.35,-5.1,17.6,0.34,2.4,HC('#8d6a44'));
+  block(0,4.35,-5.55,1.1,1.1,0.16,HC(MK.cream)); block(0,4.35,-5.62,0.86,0.86,0.10,HC(MK.dark));
+  block(0,1.35,-5.56,1.4,2.7,0.12,HC(MK.woodDark));
+  /* benches and lamps along the platform at one fixed pitch */
+  for(let i=-2;i<=2;i++){
+    bench(i*5.6,4.6,0);
+    lampAt(i*5.6+2.8, 4.6, 3.0);
+  }
+  /* luggage, crates and a cart, all in threes at the platform ends */
+  putProp('box',-13.0,5.6,1.1,0.3); putProp('box',-12.0,4.8,0.9,-0.3); putProp('box',-13.6,4.6,1.0,0.5);
+  putProp('box',13.0,5.6,1.1,-0.3); putProp('box',12.0,4.8,0.9,0.3); putProp('box',13.6,4.6,1.0,-0.5);
+  putProp('sack',-9.0,5.4,1,0.2); putProp('sack',9.0,5.4,1,-0.2);
+  putProp('jar',-4.2,5.6,1,0); putProp('jar',4.2,5.6,1,0);
+  putProp('bin',-7.0,4.4,1,0); putProp('bin',7.0,4.4,1,0);
+  putProp('bin',-15.0,-2.0,1,0); putProp('bin',15.0,-2.0,1,0);
+  putProp('plant',-16.0,-5.0,1,0); putProp('plant',16.0,-5.0,1,0);
+  putProp('stool',-2.8,4.8,1,0); putProp('stool',2.8,4.8,1,0);
+  putProp('ball',-1.0,-1.0,1,0); putProp('vase',-11.0,-2.4,1,0); putProp('vase',11.0,-2.4,1,0);
+  putProp('box',-15.2,1.0,1.0,0.4); putProp('box',15.2,1.0,1.0,-0.4);
+  /* trees at the west end, a fence behind the track */
+  treeLine(-16.0,-13,-16.0,-6,4,1.0); treeLine(16.0,-13,16.0,-6,4,1.0);
+  fenceLine(-17,13.6,17,13.6,MK.woodDark,2.2);
+  SOLIDS.push({x0:-17,x1:17,z0:13.4,z1:13.8,h:1.2});
+  ROOMS=[{x:0,z:1.0},{x:-6,z:1.0},{x:6,z:1.0},{x:-12,z:1.0},{x:12,z:1.0},{x:0,z:5.6},
+         {x:-9,z:5.6},{x:9,z:5.6},{x:-14,z:5.6},{x:14,z:5.6},{x:0,z:-1.6},{x:-4,z:-3.0},{x:4,z:-3.0}];
+  for(const r of ROOMS){ r.x0=r.x-2.2; r.x1=r.x+2.2; r.z0=r.z-2.2; r.z1=r.z+2.2; }
+  BASE={x:0,z:1.0};
+}
+
+/* ================= funfair ================= */
+function buildFunfair(){
+  resetWorld(); ARENA=17; SKY=[0.72,0.80,0.96]; FOGC=0.18;
+  groundPlane(17,MK.grass2);
+  /* four paved spokes meet at the carousel, so the whole map reads as a wheel */
+  roadX(0,-16,16,4.0,MK.path,MK.lemon);
+  roadZ(0,-16,16,4.0,MK.path,MK.lemon);
+  plaza(0,0,5.4,'#dcc9a2');
+  /* the carousel: a round deck, eight poles, a striped canopy, eight painted horses */
+  B.prism(0,0.04,0,4.6,0.36,18,HC('#d8c49a'));
+  B.prism(0,0.40,0,4.2,0.12,18,HC('#c9a878'));
+  for(let k=0;k<8;k++){
+    const a=k/8*Math.PI*2, x=Math.cos(a)*3.3, z=Math.sin(a)*3.3;
+    block(x,1.9,z,0.18,3.0,0.18,HC(k%2?MK.cream:MK.coral));
+    block(x,0.95,z,0.36,0.36,0.36,HC(k%2?MK.coral:MK.cream));
+    block(x,0.95,z-0.42,0.30,0.42,0.46,HC(MK.wood2));
+    block(x,1.42,z,0.40,0.30,0.90,HC(k%2?MK.blue:MK.pink));
+  }
+  B.prism(0,3.30,0,4.9,0.34,18,HC(MK.coral));
+  B.prism(0,3.62,0,4.2,0.30,18,HC(MK.lemon));
+  B.prism(0,3.90,0,3.4,0.26,18,HC(MK.mint));
+  B.prism(0,4.14,0,0.5,1.1,8,HC(MK.pink));
+  SOLIDS.push({x0:-4.6,x1:4.6,z0:-4.6,z1:4.6,h:3.6});
+  /* the wheel: a hub on two legs, sixteen gondolas in four colours */
+  const wx=-11.0, wy=6.4;
+  block(wx-1.6,3.2,0,0.34,6.4,0.34,HC('#c9ced4'));
+  block(wx+1.6,3.2,0,0.34,6.4,0.34,HC('#c9ced4'));
+  block(wx,6.4,0,0.9,0.9,0.9,HC('#c9ced4'));
+  for(let k=0;k<16;k++){
+    const a=k/16*Math.PI*2, gx=wx+Math.cos(a)*5.2, gy=wy+Math.sin(a)*5.2;
+    const col=[MK.coral,MK.mint,MK.lemon,MK.lilac][k%4];
+    block(gx,gy,0,0.10,Math.hypot(gx-wx,gy-wy),0.10,HC('#c9ced4'),0);
+    block(gx,gy,0,0.86,0.80,0.86,HC(col));
+    block(gx,gy+0.48,0,0.96,0.16,0.96,HC(MK.cream));
+  }
+  SOLIDS.push({x0:wx-2.0,x1:wx+2.0,z0:-0.6,z1:0.6,h:6.4});
+  /* six game tents in a ring, awnings alternating, each with a flag */
+  for(let k=0;k<6;k++){
+    const a=k/6*Math.PI*2, x=Math.cos(a)*12.2, z=Math.sin(a)*12.2;
+    B.prism(x,0.0,z,2.3,3.0,8,HC(k%2?MK.pink:MK.sky),a);
+    B.prism(x,0.0,z,2.5,0.9,8,HC(MK.cream),a+0.4);
+    block(x,3.5,z,0.10,0.9,0.10,HC(MK.woodDark));
+    block(x,3.95,z,0.9,0.5,0.06,HC(k%2?MK.lemon:MK.coral));
+    SOLIDS.push({x0:x-2.1,x1:x+2.1,z0:z-2.1,z1:z+2.1,h:3.2});
+  }
+  /* lights down each spoke, a ticket booth at the gate, benches in pairs */
+  for(const s of [-1,1]){
+    stringLights(s*5.6,0,s*15.0,0,3.0,8,MK.lemon);
+    stringLights(0,s*5.6,0,s*15.0,3.0,8,MK.lemon);
+  }
+  bldg(0,15.0,3.0,2.2,2.6,MK.cream,MK.coral,['-z'],'#bfe6f2');
+  for(const s of [-1,1]){ bench(s*6.4,6.4,Math.PI/2); bench(s*6.4,-6.4,Math.PI/2); }
+  for(const sx of [-1,1]) for(const sz of [-1,1]) treeAt(sx*15.4,sz*15.4,1.1,4);
+  putProp('box',-8.4,7.4,1.1,0.3); putProp('box',-7.4,6.6,0.9,-0.3); putProp('box',-8.8,6.0,1.0,0.5);
+  putProp('box',8.4,-7.4,1.1,-0.3); putProp('box',7.4,-6.6,0.9,0.3); putProp('box',8.8,-6.0,1.0,-0.5);
+  putProp('ball',1.0,1.0,1,0); putProp('ball',-1.2,-1.2,1,0); putProp('ball',0.6,-2.0,1,0);
+  putProp('sack',-12.6,-6.4,1,0.3); putProp('sack',12.6,6.4,1,-0.3);
+  putProp('jar',-6.6,-9.0,1,0); putProp('jar',6.6,9.0,1,0);
+  putProp('bin',-6.0,13.6,1,0); putProp('bin',6.0,13.6,1,0);
+  putProp('bin',-13.6,2.2,1,0); putProp('bin',13.6,-2.2,1,0);
+  putProp('plant',-9.0,2.6,1,0); putProp('plant',9.0,-2.6,1,0);
+  putProp('stool',2.6,9.0,1,0); putProp('stool',-2.6,-9.0,1,0);
+  putProp('vase',9.0,9.0,1,0); putProp('vase',-9.0,-9.0,1,0);
+  perimeter(MK.stone2);
+  ROOMS=[{x:0,z:0},{x:-8,z:0},{x:8,z:0},{x:0,z:-8},{x:0,z:8},{x:-8,z:8},{x:8,z:-8},
+         {x:-8,z:-8},{x:8,z:8},{x:0,z:12},{x:12,z:0},{x:-12,z:0},{x:0,z:-12}];
+  for(const r of ROOMS){ r.x0=r.x-2.2; r.x1=r.x+2.2; r.z0=r.z-2.2; r.z1=r.z+2.2; }
+  BASE={x:0,z:11.0};
+}
+
+/* ================= harbour ================= */
+function buildHarbour(){
+  resetWorld(); ARENA=16; SKY=[0.70,0.88,0.96]; FOGC=0.16;
+  const plank=HC('#d9b184'), plank2=HC('#c99a68'), quay=HC('#c8c2b4');
+  groundPlane(16,'#e8dcb8');
+  /* the water, the quay wall, and a boardwalk of planks at one fixed pitch */
+  block(0,-0.06,11.8,32,0.14,8.4,MK.water);
+  block(0,-0.02,11.8,32,0.10,8.4,HC(MK.water2));
+  block(0,0.20,7.6,32,0.40,0.5,HC(MK.stone2));
+  SOLIDS.push({x0:-16,x1:16,z0:7.35,z1:7.85,h:1.2});
+  for(let x=-15.6;x<15.6;x+=1.1) block(x,0.04,6.1,0.96,0.08,2.6,(Math.round(x*10)%2)?plank:plank2);
+  pave(0,2.6,32,5.0,quay,MK.stone2);
+  /* three boats tied up, hulls tapered, masts and a cabin each */
+  for(const bx of [-9.0,0.0,9.0]){
+    B.boxTaper(bx,0.10,0.10,11.4,4.6,2.4,3.4,1.6,HC('#f0f4f8'),0);
+    B.boxTaper(bx,0.20,0.95,11.4,4.2,2.2,3.9,2.0,HC(MK.blue),0);
+    block(bx,0.95,11.4,3.9,0.30,2.0,HC(MK.cream));
+    block(bx,1.55,12.0,1.6,1.0,1.2,HC('#fdf3df'));
+    block(bx,3.4,11.4,0.14,4.6,0.14,HC(MK.woodDark));
+    block(bx,5.6,11.4,1.4,0.10,0.10,HC(MK.woodDark));
+    block(bx,5.0,11.4,0.9,0.7,0.06,HC(MK.coral));
+    SOLIDS.push({x0:bx-2.4,x1:bx+2.4,z0:9.9,z1:12.9,h:1.6});
+  }
+  /* the lighthouse on the west corner, banded, with a lamp room */
+  B.prism(-13.0,0.0,-11.0,1.75,6.4,12,HC(MK.cream));
+  B.prism(-13.0,1.6,-11.0,1.78,0.9,12,HC(MK.red));
+  B.prism(-13.0,3.8,-11.0,1.70,0.9,12,HC(MK.red));
+  B.prism(-13.0,6.4,-11.0,1.9,0.4,12,HC('#4a4f58'));
+  B.prism(-13.0,6.8,-11.0,1.4,1.2,10,HC('#fff6c8'));
+  B.prism(-13.0,8.0,-11.0,1.6,0.4,12,HC(MK.red));
+  SOLIDS.push({x0:-14.8,x1:-11.2,z0:-12.8,z1:-9.2,h:8.2});
+  /* four fish stalls facing the water, bollards every three metres, nets between them */
+  for(const x of [-10.0,-3.4,3.4,10.0]) stallAt(x,4.6,Math.PI,2.8,x<0?MK.sky:MK.mint,MK.cream);
+  for(let x=-14.4;x<=14.4;x+=3.0){
+    block(x,0.42,7.3,0.34,0.84,0.34,HC('#5a6068'));
+    block(x,0.86,7.3,0.44,0.12,0.44,HC('#7d848c'));
+    SOLIDS.push({x0:x-0.17,x1:x+0.17,z0:7.13,z1:7.47,h:0.9});
+  }
+  for(let x=-13.2;x<=13.2;x+=6.0) block(x,0.16,5.4,2.6,0.10,1.4,HC('#c9b98a'));
+  /* trees and crates at the landward edge, a sign at the gate */
+  treeLine(-14.0,-14.0,14.0,-14.0,7,1.0);
+  for(const x of [-8.0,8.0]){ flowerBed(x,-11.0,2.2,1.2,x<0?MK.coral:MK.pink); }
+  putProp('box',-12.4,1.4,1.1,0.3); putProp('box',-11.4,0.6,0.9,-0.3); putProp('box',-12.8,0.2,1.0,0.5);
+  putProp('box',12.4,1.4,1.1,-0.3); putProp('box',11.4,0.6,0.9,0.3); putProp('box',12.8,0.2,1.0,-0.5);
+  putProp('sack',-6.4,5.4,1,0.2); putProp('sack',6.4,5.4,1,-0.2);
+  putProp('sack',-1.2,5.4,1,0.3); putProp('sack',1.2,5.4,1,-0.3);
+  putProp('jar',-8.6,5.6,1,0); putProp('jar',8.6,5.6,1,0);
+  putProp('bin',-4.6,-6.0,1,0); putProp('bin',4.6,-6.0,1,0);
+  putProp('bin',-15.0,-2.0,1,0); putProp('bin',15.0,-2.0,1,0);
+  putProp('plant',-15.0,4.6,1,0); putProp('plant',15.0,4.6,1,0);
+  putProp('ball',0.4,-3.4,1,0); putProp('stool',-2.6,3.0,1,0); putProp('stool',2.6,3.0,1,0);
+  putProp('vase',-10.0,-4.0,1,0); putProp('vase',10.0,-4.0,1,0);
+  putProp('box',-13.6,-7.0,1.0,0.4); putProp('box',13.6,-7.0,1.0,-0.4);
+  perimeter(MK.stone2);
+  ROOMS=[{x:0,z:3.0},{x:-6,z:3.0},{x:6,z:3.0},{x:-12,z:3.0},{x:12,z:3.0},{x:0,z:-6},
+         {x:-8,z:-6},{x:8,z:-6},{x:0,z:-12},{x:-12,z:-6},{x:12,z:-6},{x:-6,z:-10},{x:6,z:-10}];
+  for(const r of ROOMS){ r.x0=r.x-2.2; r.x1=r.x+2.2; r.z0=r.z-2.2; r.z1=r.z+2.2; }
+  BASE={x:0,z:-9.5};
+}
+
+/* ================= forest camp ================= */
+function buildCamp(){
+  resetWorld(); ARENA=17; SKY=[0.66,0.84,0.72]; FOGC=0.20;
+  const dirt=HC('#d8c49a'), dirt2=HC('#cbb489');
+  groundPlane(17,MK.grass);
+  /* one path in from the gate, then a round clearing with the fire on its centre */
+  roadZ(0,3.0,16.0,3.2,dirt,MK.lemon);
+  plaza(0,0,6.2,'#d2bd93');
+  /* the fire: a ring of nine stones, three logs in a triangle, a pot on top */
+  for(let k=0;k<9;k++){
+    const a=k/9*Math.PI*2, x=Math.cos(a)*1.25, z=Math.sin(a)*1.25;
+    B.prism(x,0.02,z,0.34,0.34,6,HC('#a9a49a'),a);
+  }
+  for(let k=0;k<3;k++){
+    const a=k/3*Math.PI*2;
+    block(Math.cos(a)*0.42,0.26,Math.sin(a)*0.42,1.30,0.30,0.30,HC(MK.woodDark),a);
+  }
+  B.prism(0,0.20,0,0.52,0.62,7,HC('#ff9f4a'));
+  B.prism(0,0.62,0,0.30,0.44,7,HC(MK.lemon));
+  B.prism(0,0.05,0,0.16,1.10,6,HC('#8d8489'));
+  SOLIDS.push({x0:-1.7,x1:1.7,z0:-1.7,z1:1.7,h:1.1});
+  /* four tents on the diagonals, doors facing the fire */
+  for(let k=0;k<4;k++){
+    const a=k/4*Math.PI*2+Math.PI/4, x=Math.cos(a)*9.0, z=Math.sin(a)*9.0;
+    B.prism(x,0.0,z,2.6,3.0,8,HC(k%2?MK.coral:MK.mint),a);
+    B.prism(x,0.0,z,2.8,1.0,8,HC(MK.cream),a+0.4);
+    block(x,3.5,z,0.10,0.8,0.10,HC(MK.woodDark));
+    block(x,3.9,z,0.8,0.44,0.06,HC(k%2?MK.lemon:MK.pink));
+    block(x-Math.cos(a)*1.9,0.8,z-Math.sin(a)*1.9,0.9,1.6,0.9,HC('#5b4a3a'));
+    SOLIDS.push({x0:x-2.2,x1:x+2.2,z0:z-2.2,z1:z+2.2,h:3.2});
+  }
+  /* log benches round the fire, at three points, all the same length */
+  for(let k=0;k<3;k++){
+    const a=k/3*Math.PI*2+0.5;
+    block(Math.cos(a)*3.4,0.24,Math.sin(a)*3.4,1.9,0.36,0.42,HC(MK.wood2),a);
+    SOLIDS.push({x0:Math.cos(a)*3.4-0.95,x1:Math.cos(a)*3.4+0.95,z0:Math.sin(a)*3.4-0.95,z1:Math.sin(a)*3.4+0.95,h:0.5});
+  }
+  /* the tree ring: sixteen trees, evenly spaced, with a gap left at the path */
+  for(let k=0;k<16;k++){
+    const a=k/16*Math.PI*2;
+    if(Math.abs(Math.cos(a))<0.20 && Math.sin(a)>0) continue;   /* leave the way in open */
+    treeAt(Math.cos(a)*13.6, Math.sin(a)*13.6, 1.0+((k%3)*0.07), k+1);
+  }
+  for(let k=0;k<8;k++){
+    const a=k/8*Math.PI*2+Math.PI/8;
+    bushAt(Math.cos(a)*7.2, Math.sin(a)*7.2, 1.0);
+  }
+  /* a signpost at the gate, flowers by two of the tents */
+  block(2.4,0.9,13.2,0.16,1.8,0.16,HC(MK.woodDark));
+  block(2.4,1.65,13.2,1.5,0.42,0.10,HC(MK.cream));
+  SOLIDS.push({x0:2.2,x1:2.6,z0:13.0,z1:13.4,h:1.8});
+  flowerBed(-6.4,-6.4,1.8,1.4,MK.pink); flowerBed(6.4,6.4,1.8,1.4,MK.lemon);
+  putProp('box',-3.6,11.6,1.1,0.3); putProp('box',-2.6,10.6,0.9,-0.3); putProp('box',-4.2,10.2,1.0,0.5);
+  putProp('box',3.6,-11.6,1.1,-0.3); putProp('box',2.6,-10.6,0.9,0.3);
+  putProp('sack',-6.0,9.6,1,0.2); putProp('sack',6.0,-9.6,1,-0.2);
+  putProp('sack',-9.4,-2.6,1,0.3); putProp('sack',9.4,2.6,1,-0.3);
+  putProp('jar',-2.2,6.4,1,0); putProp('jar',2.2,-6.4,1,0);
+  putProp('bin',-1.6,15.0,1,0); putProp('bin',1.6,15.0,1,0);
+  putProp('plant',-10.6,10.6,1,0); putProp('plant',10.6,-10.6,1,0);
+  putProp('ball',0.4,3.6,1,0); putProp('stool',-3.2,-8.6,1,0); putProp('stool',3.2,8.6,1,0);
+  putProp('vase',-8.0,4.4,1,0); putProp('vase',8.0,-4.4,1,0);
+  putProp('box',-12.0,12.0,1.0,0.4); putProp('box',12.0,-12.0,1.0,-0.4);
+  perimeter(MK.woodDark);
+  ROOMS=[{x:0,z:0},{x:0,z:8},{x:0,z:-8},{x:8,z:0},{x:-8,z:0},{x:6,z:6},{x:-6,z:-6},
+         {x:-6,z:6},{x:6,z:-6},{x:0,z:12},{x:-12,z:0},{x:12,z:0},{x:0,z:-12}];
+  for(const r of ROOMS){ r.x0=r.x-2.2; r.x1=r.x+2.2; r.z0=r.z-2.2; r.z1=r.z+2.2; }
+  BASE={x:0,z:12.8};
 }
 
 /* the house is built at load; capture it before anything else touches the builder */
 snapWorld('house');
 
 const MAPS=[
-  {id:'house',   name:'البيت',         icon:'🏠', build:null},
-  {id:'stadium', name:'استاد كورة',    icon:'⚽', build:buildStadium},
-  {id:'school',  name:'حوش مدرسة',     icon:'🏫', build:buildSchool},
-  {id:'court',   name:'ملعب باسكت',    icon:'🏀', build:buildCourt}
+  {id:'house',   name:'البيت',        icon:'🏠', build:null},
+  {id:'stadium', name:'الاستاد',      icon:'⚽', build:buildStadium},
+  {id:'school',  name:'حوش المدرسة',  icon:'🏫', build:buildSchool},
+  {id:'court',   name:'ملعب السلة',   icon:'🏀', build:buildCourt},
+  {id:'bazaar',  name:'السوق',        icon:'🏮', build:buildBazaar},
+  {id:'farm',    name:'المزرعة',      icon:'🌾', build:buildFarm},
+  {id:'station', name:'محطة القطر',   icon:'🚂', build:buildStation},
+  {id:'funfair', name:'المدينة',      icon:'🎡', build:buildFunfair},
+  {id:'harbour', name:'المرسى',       icon:'⛵', build:buildHarbour},
+  {id:'camp',    name:'المخيم',       icon:'🏕️', build:buildCamp}
 ];
 let CURMAP='house';
 function setMap(id){
@@ -1858,7 +2460,12 @@ function sfxRaw(f0,f1,dur,vol){
 
 function jump(){
   if(G.mode!=='play') return;
-  if(player.jy>0.02||player.jvy>0) return;
+  /* he jumps whenever his feet are resting on something - the floor OR the top of a low
+     prop. the old test refused any jump once his feet were above 2 cm, so once he landed on
+     a table he could never get off it again. */
+  const ground=groundAt(player.x,player.z,player.jy);
+  if(player.jvy>0 || player.jy>ground+0.06) return;
+  if(player.jy<ground) player.jy=ground;
   player.jvy=4.4;
   if(window.__set&&window.__set.vib&&navigator.vibrate) navigator.vibrate(18);
   animOnce(player.char,'Jump',0.55); sfx('start');
@@ -2497,8 +3104,10 @@ function setLight(){
   const lx=0.42,ly=0.80,lz=0.34, ll=Math.hypot(lx,ly,lz);
   gl.uniform3f(U.uLight,lx/ll,ly/ll,lz/ll);
   gl.uniform1f(U.uAmb,0.58);
-  gl.uniform3f(U.uFogCol,0.88,0.86,0.80);
-  gl.uniform1f(U.uFog,0.28);
+  /* each map carries its own sky, and the fog is that same colour: the house keeps the
+     exact cream it was approved with, the open maps get their own air */
+  gl.uniform3f(U.uFogCol,SKY[0],SKY[1],SKY[2]);
+  gl.uniform1f(U.uFog,(typeof FOGC==='number')?FOGC:0.28);
 }
 function flat(mesh,model,tint){
   gl.uniformMatrix4fv(U.uModel,false,model||m4());
@@ -2689,6 +3298,7 @@ function drawDisguise(d, x,y,z, wob){
 }
 
 function render(dt){
+  gl.clearColor(SKY[0],SKY[1],SKY[2],1);
   gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   const asp=cv.width/Math.max(1,cv.height);
   const proj=m4persp(58*Math.PI/180,asp,0.08,190);
@@ -3027,6 +3637,10 @@ function startGame(){
     player.char={mesh:m, h:SEEKER_H, skin:m.skin, speed:1};
   }
   resetRound();
+  /* he starts facing the middle of the map, so the first thing he sees is the place itself
+     and not the fence behind him */
+  { const dx=-player.x, dz=-player.z, L=Math.hypot(dx,dz);
+    if(L>1.5) input.camYaw=Math.atan2(-dx/L,-dz/L); }
   camS.init=false;
   G.mode='play';
   selectEl.style.display='none'; hudEl.classList.add('on'); overEl.classList.remove('on');
@@ -3105,10 +3719,47 @@ function frame(now){
   const dt=Math.min(0.05,(now-last)/1000)||0.016;
   last=now;
   const paused=document.getElementById('pause');
-  if(!(paused&&paused.classList.contains('on'))) update(dt);
-  render(dt);
+  /* one bad frame must never end the game. an exception used to break this chain and the
+     whole game stopped for good - no drawing, no input, no second match. now the error is
+     remembered and shown once, and the next frame still comes. */
+  try{
+    if(!(paused&&paused.classList.contains('on'))) update(dt);
+    render(dt);
+  }catch(e){
+    window.__frameErr=((e&&e.message)||String(e))+' | '+String((e&&e.stack)||'').split('\n').slice(1,3).join(' ~ ');
+    if(!window.__frameErrShown){
+      window.__frameErrShown=1;
+      try{ flashMsg('حصلت مشكلة صغيرة، اللعبة كمّلت · '+((e&&e.message)||e)); }catch(_){}
+    }
+  }
   requestAnimationFrame(frame);
 }
+/* if the frame chain is ever cut anyway (a browser can drop it), re-arm it while the page is
+   on screen instead of leaving a dead picture */
+setInterval(function(){
+  if(window.__noLoop) return;
+  if(document.visibilityState!=='visible') return;
+  const t=performance.now();
+  if(t-last>2500){ last=t; try{ requestAnimationFrame(frame); }catch(_){} }
+},2000);
+/* a lost GPU context leaves the last picture frozen on screen forever: say so and give a way
+   back instead of a dead canvas */
+cv.addEventListener('webglcontextlost',function(e){
+  e.preventDefault();
+  let el=document.getElementById('ctxLost');
+  if(!el){
+    el=document.createElement('div'); el.id='ctxLost';
+    el.style.cssText='position:fixed;inset:0;z-index:2000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#101318f2;color:#fff;font-family:inherit;text-align:center;padding:24px';
+    el.innerHTML='<div style="font-size:18px;font-weight:800">اللعبة اتعبت المتصفح</div>'+
+      '<div style="font-size:13px;opacity:.82;line-height:1.6">دوس الزرار وهنرجّعك للعبة على طول</div>'+
+      '<button id="ctxBtn" style="border:none;border-radius:24px;padding:14px 28px;font-family:inherit;font-size:16px;font-weight:900;background:linear-gradient(180deg,#ffd27a,#f0a933);color:#2a1c0a">رجّع اللعبة</button>';
+    document.body.appendChild(el);
+    el.querySelector('#ctxBtn').addEventListener('click',function(){ location.reload(); });
+  }
+  el.style.display='flex';
+  window.__ctxLost=1;
+});
+cv.addEventListener('webglcontextrestored',function(){ window.__ctxBack=1; location.reload(); });
 document.addEventListener('visibilitychange',()=>{ last=performance.now(); });
 window.addEventListener('deviceorientation',e=>{
   if(e.gamma===null||e.gamma===undefined) return;
