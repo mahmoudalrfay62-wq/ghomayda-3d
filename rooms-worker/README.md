@@ -112,6 +112,84 @@ there is no way to discover rooms without a small registry. A single Durable Obj
 serialized read-modify-write with no database, no KV eventual consistency, and SQLite
 storage that is available on the Workers free plan.
 
+
+## Presence, friends and invites (v2)
+
+Added on the same Worker and the same Durable Object as the room registry. Nothing in the
+room endpoints changed.
+
+### POST /api/player — presence heartbeat (every 15s)
+```json
+{ "pid": "AB12CD", "name": "محمود", "room": "482913" }
+```
+-> `{ "ok": true }`  (200)
+
+- `pid` (required): 4-24 chars of `A-Z a-z 0-9 _ -`. It is the player's friend code.
+- `name` (optional): trimmed to 40 chars; control characters and `<` `>` are stripped.
+- `room` (optional): a 4-8 digit room code, or `""` when the player is not in a room.
+  Any other non-empty value is a 400, so a client bug shows up instead of being stored.
+- Players are "online" while their last beat is under 45 seconds old. Rows older than 24h are pruned.
+
+### GET /api/friends?pids=AAA,BBB
+-> bare array, one entry per requested pid, in the order requested:
+```json
+[ {"pid":"AAA111","name":"محمود","online":true,"room":"482913"},
+  {"pid":"ZZZ999","name":"","online":false,"room":""} ]
+```
+- Max 50 pids per call (extra ones are ignored). Duplicates collapse.
+- An unknown pid comes back with `name:""`, `online:false`, `room:""` so the client can keep its list shape.
+
+### POST /api/invite
+```json
+{ "from": "BBB222", "to": ["AAA111","CCC333"], "room": "482913", "name": "سارة" }
+```
+-> `{ "ok": true, "sent": 2 }` (200)
+
+- `from` must be a valid pid; `to` may be an array (or a comma string) of up to 20 pids.
+  Invalid entries are skipped, a self-invite is skipped, and `sent` counts what was stored.
+- `room` is required and must be 4-8 digits. `name` is the sender's display name.
+- Invites expire after 10 minutes; the newest 20 per recipient are kept.
+
+### GET /api/invites?pid=X
+-> bare array, newest first:
+```json
+[ {"from":"BBB222","name":"سارة","room":"482913","at":1798238392361} ]
+```
+- Only pending (under 10 minutes old) invites. `at` is a millisecond timestamp, so the client
+  can dedupe the same invite across polls.
+- Nothing deletes an invite when it is read: polling is idempotent. It disappears when it expires.
+
+### Client pattern
+```js
+const API = 'https://ghomayda-rooms.mahmoudalrfay62.workers.dev';
+const pid = localStorage.getItem('pid');           // the player's friend code
+
+// presence, every 15s while the game is open
+setInterval(() => fetch(API + '/api/player', {
+  method: 'POST', headers: { 'content-type': 'application/json' },
+  body: JSON.stringify({ pid, name, room: currentRoom || '' }),
+}).catch(() => {}), 15000);
+
+// friends list
+const friends = await fetch(API + '/api/friends?pids=' + friendPids.join(','))
+  .then(r => r.json());
+
+// invite a friend into your open room
+await fetch(API + '/api/invite', {
+  method: 'POST', headers: { 'content-type': 'application/json' },
+  body: JSON.stringify({ from: pid, to: [friendPid], room, name }),
+});
+
+// check your own invites
+const invites = await fetch(API + '/api/invites?pid=' + pid).then(r => r.json());
+```
+
+### Budget note
+A 15s presence beat is 5,760 requests + 5,760 row writes per player per 24h. A 12-player
+evening of 3 hours is about 8,600 of each, well inside the 100k/day free limits. Only if
+players stayed connected around the clock would the row-write budget (100k/day) become
+the first wall, at roughly 17 always-on players.
+
 ## Free plan budget (Workers Free, checked 2026-12-25)
 
 Workers Free: 100,000 requests/day, 10 ms CPU per request.
