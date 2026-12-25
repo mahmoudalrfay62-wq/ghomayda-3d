@@ -692,118 +692,6 @@ body{color:var(--ink)}
 #roomsList .rGo{font-size:10.5px !important;padding:3px 10px !important;border-width:2.5px !important;
   border-radius:10px !important;box-shadow:2px 2px 0 #000 !important;
   background:linear-gradient(180deg,#9cf5b4,var(--mint)) !important;color:#0d3a18 !important}
-/* ---------- eighth pass: the online sheet as clear sections, no duplicates ---------- */
-#netTabs{display:none !important}
-#net.ov{width:100% !important;height:100% !important;max-width:100% !important;max-height:100% !important;
-  left:0 !important;top:0 !important;right:0 !important;bottom:0 !important;box-sizing:border-box !important}
-#net.ov.on{display:flex !important;flex-direction:column !important;align-items:stretch !important;
-  justify-content:flex-start !important;gap:7px !important;padding:8px 16px !important;overflow-y:auto !important}
-#net.ov.on>*{flex:0 0 auto !important;width:100% !important;max-width:560px !important;
-  margin:0 auto !important;min-width:0 !important;box-sizing:border-box !important}
-#netClose{order:1 !important;align-self:flex-end !important;width:auto !important;margin:0 0 0 auto !important}
-#net h2{order:2 !important;align-self:center !important;width:auto !important}
-#netHost{order:3 !important}
-#netJoin{order:4 !important}
-#roomsBox{order:5 !important}
-.chatBox{order:6 !important}
-#micStat{order:7 !important;width:auto !important;align-self:center !important}
-#netMsg{order:8 !important;width:auto !important;align-self:center !important}
-#netManual{order:9 !important;width:auto !important;align-self:center !important}
-#net h2{grid-column:1 !important;grid-row:1 !important;justify-self:start !important;
-  font-size:16px !important;margin:0 !important;padding:0 !important}
-#netClose{grid-column:2 !important;grid-row:1 !important;justify-self:end !important;
-  align-self:start !important;margin:0 !important}
-#netHost{grid-column:1 !important;grid-row:2 !important;justify-self:stretch !important;
-  align-items:flex-start !important;gap:4px !important}
-#netJoin{grid-column:1 !important;grid-row:3 !important;justify-self:stretch !important;
-  align-items:flex-start !important;gap:4px !important}
-#netHost::before{content:"افتح غرفة";font-size:11px;font-weight:900;opacity:.55}
-#netJoin::before{content:"ادخل بكود";font-size:11px;font-weight:900;opacity:.55}
-#roomsBox{grid-column:2 !important;grid-row:2 !important;justify-self:stretch !important;width:auto !important}
-.chatBox{grid-column:2 !important;grid-row:3 !important;justify-self:stretch !important;width:auto !important}
-#micStat{grid-column:1 !important;grid-row:4 !important;justify-self:start !important;
-  max-width:100% !important;text-align:right !important}
-#netMsg{grid-column:1/-1 !important;grid-row:5 !important;justify-self:center !important}
-#netManual{grid-column:1/-1 !important;grid-row:6 !important;justify-self:center !important;width:auto !important}
-#roomCode{font-size:24px !important;letter-spacing:4px !important;margin:0 !important}
-#netHost .nrow,#netJoin .nrow{flex-wrap:wrap !important;justify-content:flex-start !important;gap:6px !important}
-#netStartBtn{align-self:flex-start !important}
-/* ---------- ninth pass: both screens rebuilt as flex, nothing absolute, nothing on top ---------- */
-#select{display:flex !important;flex-direction:column !important;justify-content:space-between !important;
-  gap:6px !important;padding:8px 14px !important;box-sizing:border-box !important}
-#selTop,#selMid,#selBottom{position:static !important;left:auto !important;right:auto !important;
-  top:auto !important;bottom:auto !important;transform:none !important;width:auto !important;
-  display:flex !important;gap:10px !important;padding:0 !important;margin:0 !important}
-#selTop{align-items:center !important;justify-content:space-between !important;flex:0 0 auto !important}
-#selTop .titleWrap{display:flex !important;flex-direction:column !important;gap:2px !important}
-#selMid{flex:1 1 auto !important;align-items:center !important;justify-content:space-between !important;min-height:0 !important}
-#selBottom{flex-direction:column !important;align-items:center !important;gap:6px !important;flex:0 0 auto !important}
-#card{position:static !important;width:auto !important;max-width:220px !important;max-height:none !important;
-  padding:8px 11px !important;margin:0 !important;overflow:visible !important;flex:0 0 auto !important}
-#cName{font-size:17px !important;line-height:1.15 !important}
-#cLine{font-size:10.5px !important;line-height:1.4 !important;display:-webkit-box !important;-webkit-line-clamp:3 !important}
-#cTrait{font-size:10px !important;margin-top:3px !important;display:block !important}
-#roleRow{position:static !important;left:auto !important;right:auto !important;top:auto !important;
-  display:flex !important;gap:6px !important;margin:0 !important;flex:0 0 auto !important}
-#navRow{position:static !important;display:flex !important;align-items:center !important;gap:8px !important;
-  left:auto !important;right:auto !important;top:auto !important;flex:0 0 auto !important}
-#prev,#next{position:static !important;left:auto !important;right:auto !important;top:auto !important}
-#dots{position:static !important;left:auto !important;top:auto !important;bottom:auto !important;transform:none !important}
-#mapRow{position:static !important;display:flex !important;flex-direction:row !important;align-items:center !important;
-  gap:8px !important;width:100% !important;left:auto !important;right:auto !important;top:auto !important;bottom:auto !important}
-#mapPills{display:flex !important;flex-wrap:nowrap !important;overflow-x:auto !important;gap:6px !important;
-  width:auto !important;flex:1 1 auto !important;justify-content:flex-start !important;padding:2px !important}
-#mapPills::-webkit-scrollbar{height:0}
-#play{position:static !important;left:auto !important;transform:none !important;bottom:auto !important;
-  width:min(300px,54%) !important;margin:0 auto !important;flex:0 0 auto !important}
-#startRow{display:contents !important}
-.startMinor{position:static !important;display:flex !important;gap:6px !important;width:auto !important;
-  right:auto !important;top:auto !important;flex-direction:row !important;flex:0 0 auto !important}
-.startMinor button{width:auto !important;font-size:12px !important;padding:7px 12px !important}
-#credit{display:none !important}
-
-/* the online sheet: head, two columns, nothing absolute */
-#net.ov{display:none !important;flex-direction:column !important;gap:6px !important;
-  width:100% !important;height:100% !important;max-width:none !important;max-height:none !important;
-  left:0 !important;top:0 !important;right:0 !important;bottom:0 !important;
-  padding:8px 14px !important;box-sizing:border-box !important;overflow:hidden !important}
-.netHead{display:flex !important;align-items:center !important;justify-content:space-between !important;flex:0 0 auto !important}
-.netHead h2{position:static !important;font-size:16px !important;margin:0 !important;grid-row:auto !important;grid-column:auto !important}
-#netClose{position:static !important;margin:0 !important;font-size:11px !important;padding:5px 12px !important;
-  grid-row:auto !important;grid-column:auto !important}
-.netBody{display:flex !important;gap:16px !important;flex:1 1 auto !important;min-height:0 !important;align-items:flex-start !important}
-.netCol{display:flex !important;flex-direction:column !important;gap:5px !important;flex:1 1 0 !important;
-  min-width:0 !important;min-height:0 !important;overflow-y:auto !important}
-#netHost,#netJoin,#roomsBox,.chatBox{position:static !important;display:flex !important;flex-direction:column !important;
-  gap:4px !important;align-items:stretch !important;grid-row:auto !important;grid-column:auto !important;
-  width:auto !important;max-width:100% !important;margin:0 !important;justify-self:auto !important;align-self:auto !important}
-.secT{font-size:10.5px !important;font-weight:900 !important;opacity:.55 !important;margin-top:2px !important}
-#netMsg{position:static !important;font-size:10px !important;text-align:center !important;flex:0 0 auto !important}
-#netManual{position:static !important;flex:0 0 auto !important;width:auto !important;margin:0 !important;align-self:auto !important}
-#netHost::before,#netJoin::before{content:none !important}
-#roomCode{font-size:22px !important;letter-spacing:4px !important;margin:0 !important;text-align:center !important}
-#net .nrow{display:flex !important;gap:6px !important;flex-wrap:wrap !important;justify-content:flex-start !important}
-#net .nsub{font-size:10px !important;line-height:1.35 !important;margin:0 !important}
-#netStartBtn{align-self:flex-start !important}
-#micStat{position:static !important;font-size:9.5px !important;line-height:1.35 !important;margin:0 !important;
-  padding:4px 6px !important;text-align:right !important}
-/* every element that carries the shine ::after needs its own containing block, or the shine
-   stretches across the whole stage as a giant white blob (static children have none) */
-#select .btn,#select .pill,#select .mapPill,#select #play,#select .arrow,#select .startMinor button,
-#net .btn,#net .pill,#net #roomsRefresh,#net .rGo,#netClose{position:relative !important}
-/* compact the online sheet so nothing runs off the bottom of the stage */
-.netCol{gap:3px !important}
-#roomCode{font-size:18px !important;letter-spacing:3px !important;line-height:1.1 !important}
-#net .btn{font-size:11.5px !important;padding:6px 12px !important;border-width:3px !important;
-  border-radius:12px !important;box-shadow:2px 2px 0 #000 !important}
-#net .nsub{font-size:9px !important;line-height:1.3 !important}
-.roomIn{font-size:16px !important;padding:6px 8px !important;letter-spacing:5px !important;width:150px !important}
-#net .nrow{gap:5px !important}
-.secT{font-size:9.5px !important;margin-top:1px !important}
-#chatLogLobby{max-height:34px !important}
-.chatRow input{font-size:11px !important;padding:4px 8px !important}
-.chatRow button{font-size:11px !important;padding:0 10px !important}
-#micStat{font-size:8.5px !important}
 </style>
 </head>
 <body>
@@ -812,36 +700,38 @@ body{color:var(--ink)}
 
   <div class="ui" id="select">
     <div id="selTop">
-      <div class="titleWrap">
+      <div>
         <div class="title">الغميضة <span>٣د</span></div>
         <div class="sub">اختار اللي هتستخبى بيه</div>
       </div>
-      <div id="roleRow">
-        <div class="pill on" id="roleHider">أستخبى أنا</div>
-        <div class="pill" id="roleSeeker">أكون الشاويش</div>
-      </div>
-      <div class="startMinor">
-        <button id="netBtn" class="btn">أونلاين</button>
-        <button id="gear" class="btn">القائمة</button>
-      </div>
     </div>
-    <div id="selMid">
+    <div id="selBottom">
       <div id="card">
         <div id="cName">—</div>
         <div id="cLine">—</div>
         <div id="cTrait">—</div>
       </div>
-      <div id="navRow">
-        <div class="arrow btn" id="prev">‹</div>
-        <div id="dots"></div>
-        <div class="arrow btn" id="next">›</div>
+      <div id="ctrlCol">
+        <div id="roleRow">
+          <div class="pill on" id="roleHider">أستخبى أنا</div>
+          <div class="pill" id="roleSeeker">أكون الشاويش</div>
+        </div>
+        <div id="mapRow"><span id="mapLbl">الخريطة</span><div id="mapPills"></div></div>
+        <div id="navRow">
+          <div class="arrow btn" id="prev">‹</div>
+          <div id="dots"></div>
+          <div class="arrow btn" id="next">›</div>
+        </div>
+        <div id="startRow">
+          <button id="play" class="btn">يلا نلعب</button>
+          <div class="startMinor">
+            <button id="netBtn" class="btn">أونلاين</button>
+            <button id="gear" class="btn">القائمة</button>
+          </div>
+        </div>
+        <div id="credit">This work is based on "PP-19-01 Vityaz" (https://sketchfab.com/3d-models/pp-19-01-vityaz-287f3860179e4c5ca8e7d9590b3a631b) by suspensy (https://sketchfab.com/suspensy) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)</div>
       </div>
     </div>
-    <div id="selBottom">
-      <div id="mapRow"><span id="mapLbl">الخريطة</span><div id="mapPills"></div></div>
-      <button id="play" class="btn">يلا نلعب</button>
-    </div>
-    <div id="credit">This work is based on "PP-19-01 Vityaz" (https://sketchfab.com/3d-models/pp-19-01-vityaz-287f3860179e4c5ca8e7d9590b3a631b) by suspensy (https://sketchfab.com/suspensy) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)</div>
   </div>
 
   <div id="hitfx"></div>
@@ -912,40 +802,28 @@ body{color:var(--ink)}
   </div>
 
   <div class="ov" id="net">
-    <div class="netHead">
-      <h2>أونلاين</h2>
-      <button class="btn" id="netClose">رجوع</button>
+    <h2>أونلاين</h2>
+    <div id="netTabs">
+      <div class="pill on" id="tabHost">أعمل غرفة</div>
+      <div class="pill" id="tabJoin">أدخل غرفة</div>
     </div>
-    <div class="netBody">
-      <div class="netCol">
-        <div class="secT">افتح غرفة</div>
-        <div id="netHost">
-          <div id="roomCode" class="roomCode">——————</div>
-          <div class="nsub">ابعت الرقم ده لصحابك · ٦ أرقام بس</div>
-          <div class="nrow"><button class="btn" id="netMake">اعمل غرفة</button><button class="btn" id="netCopyCode">انسخ الكود</button></div>
-          <div id="netList"></div>
-          <button class="btn" id="netStartBtn" disabled>ابدأ اللعبة</button>
-        </div>
-        <div class="secT">ادخل بكود</div>
-        <div id="netJoin">
-          <div class="nsub">اكتب الرقم اللي صاحب الغرفة بعتهولك</div>
-          <input id="netRoomIn" class="roomIn" inputmode="numeric" maxlength="6" placeholder="000000">
-          <button class="btn" id="netGo">ادخل الغرفة</button>
-        </div>
-      </div>
-      <div class="netCol">
-        <div id="roomsBox">
-          <div id="roomsHead"><b>الغرف المفتوحة</b><button class="btn" id="roomsRefresh">تحديث</button></div>
-          <div id="roomsList"><div class="rEmpty">القايمة مش متاحة دلوقتي</div></div>
-        </div>
-        <div class="chatBox">
-          <div class="secT">الشات</div>
-          <div class="chatLog" id="chatLogLobby"></div>
-          <div class="chatRow"><input id="chatInLobby" maxlength="120" placeholder="كلّم صاحبك..."><button id="chatSendLobby">ابعت</button></div>
-        </div>
-        <div id="micStat">—</div>
-      </div>
+    <div id="netHost">
+      <div id="roomCode" class="roomCode">——————</div>
+      <div class="nsub">ابعت الرقم ده لصحابك · ٦ أرقام بس</div>
+      <div class="nrow"><button class="btn" id="netMake">اعمل غرفة</button><button class="btn" id="netCopyCode">انسخ الكود</button></div>
+      <div id="netList"></div>
+      <button class="btn" id="netStartBtn" disabled>ابدأ اللعبة</button>
     </div>
+    <div id="netJoin" style="display:none">
+      <div class="nsub">اكتب الرقم اللي صاحب الغرفة بعتهولك</div>
+      <input id="netRoomIn" class="roomIn" inputmode="numeric" maxlength="6" placeholder="000000">
+      <button class="btn" id="netGo">ادخل الغرفة</button>
+    </div>
+    <div class="chatBox">
+      <div class="chatLog" id="chatLogLobby"></div>
+      <div class="chatRow"><input id="chatInLobby" maxlength="120" placeholder="كلّم صاحبك..."><button id="chatSendLobby">ابعت</button></div>
+    </div>
+    <div id="micStat">—</div>
     <div id="netMsg"></div>
     <details id="netManual">
       <summary>لو الخدمة وقعت · كود يدوي</summary>
@@ -959,6 +837,11 @@ body{color:var(--ink)}
       <textarea id="netOut" readonly></textarea>
       <button class="btn" id="netCopy2">انسخ</button>
     </details>
+    <div id="roomsBox">
+      <div id="roomsHead"><b>الغرف المفتوحة</b><button class="btn" id="roomsRefresh">تحديث</button></div>
+      <div id="roomsList"><div class="rEmpty">القايمة مش متاحة دلوقتي</div></div>
+    </div>
+    <button class="btn" id="netClose">رجوع</button>
   </div>
 
   <div class="ov" id="over">

@@ -4514,21 +4514,18 @@ if(typeof window!=='undefined'){
   const el=id=>document.getElementById(id);
   const btn=el('netBtn'), ov=el('net');
   if(!btn||!ov) return;
-  const fitPanel=()=>{ ov.style.width=GW+'px'; ov.style.height=GH+'px'; ov.style.maxWidth='none'; ov.style.maxHeight='none';
-    ov.style.left='0px'; ov.style.top='0px'; ov.style.right='auto'; ov.style.bottom='auto'; };
-  const open=()=>{ fitPanel(); ov.classList.add('on'); netLobby();
-    const man=document.getElementById('netManual'); if(man) man.open=false;
+  const open=()=>{ ov.classList.add('on'); netLobby();
     regPoll(); if(REG.pollT) clearInterval(REG.pollT); REG.pollT=setInterval(regPoll,5000); };
   btn.addEventListener('click',open);
   el('netClose').addEventListener('click',()=>{ ov.classList.remove('on');
     if(REG.pollT){ clearInterval(REG.pollT); REG.pollT=0; } });
   const tabH=el('tabHost'), tabJ=el('tabJoin');
-  if(tabH&&tabJ) tabH.addEventListener('click',()=>{
+  tabH.addEventListener('click',()=>{
     tabH.classList.add('on'); tabJ.classList.remove('on');
     el('netHost').style.display='block'; el('netJoin').style.display='none';
     NET.host=true; NET.on=true; NET.id='h'; NET.names[NET.id]='الهوست';
   });
-  if(tabH&&tabJ) tabJ.addEventListener('click',()=>{
+  tabJ.addEventListener('click',()=>{
     tabJ.classList.add('on'); tabH.classList.remove('on');
     el('netHost').style.display='none'; el('netJoin').style.display='block';
   });
@@ -4705,9 +4702,8 @@ function micStat(){
   const snd = MIC.playing? 'الصوت شغال'
             : d.remote? ('الصوت واقف'+(MIC.playErr?(' · '+MIC.playErr):''))
             : 'الصوت لسه مجاش';
-  /* the raw permission state ('prompt'/'granted') is browser jargon and used to leak into the
-     line as the literal word "prompt": it stays internal */
-  const line = mic+' · '+call;
+  const perm = MIC.perm? (' · صلاحية المايك: '+MIC.perm) : '';
+  const line = mic+' · '+call+' · '+snd+perm;
   const bad = (d.mic!=='on') || !MIC.playing;
   const a=document.getElementById('micStat');
   if(a && a.textContent!==line) a.textContent=line;
