@@ -2326,6 +2326,9 @@ function propBox(type,x,z,s,ry){
 function addProp(type,x,z,s,ry,y){
   const p=PROP[type]; if(!p) return null;
   s=s||1; ry=ry||0; y=y||0;
+  /* seats are snapped to a quarter turn: a chair left at an odd angle reads as tipped over on a
+     phone screen, and one standing in a corridor reads as floating. the model is not touched. */
+  if(type==='chair'||type==='stool') ry=Math.round(ry/(Math.PI/2))*(Math.PI/2);
   const b=propBox(type,x,z,s,ry);
   PROPMESH.push({t:type,x:x,z:z,ry:ry,y:y,s:s});
   if(y<0.05 && type!=='win' && type!=='frame' && type!=='mirror') solid(x,z,b.x1-b.x0,b.z1-b.z0,p.h*s);
@@ -2414,7 +2417,7 @@ function addWallProp(type,x,z,ry,y){ addProp(type,x,z,1,ry,y||1.5); }
   addProp('chair',4.0,7.7,1,0);
   addProp('chair',2.7,6.4,1,-A);
   addProp('chair',5.3,6.4,1,A);
-  addProp('chair',3.2,9.0,1,PI*0.85);
+  addProp('chair',3.2,9.0,1,PI);
   addProp('sideboard',4.4,10.3,1,PI);
   addProp('vase',4.0,6.4,1,0,0.85);
   addProp('plant',2.4,2.6,1,0);
@@ -2559,6 +2562,10 @@ function putProp(type,x,z,s,ry,y){
   }
   const p=PROP[type]; if(!p) return;
   s=s||1; ry=ry||0; y=y||0;
+  /* a chair or a stool left at an odd angle reads as tipped over at phone size, especially when
+     it stands on its own in a corridor: every seat is snapped to a quarter turn so its legs and
+     seat stay square with the room it is standing in. the model itself is untouched. */
+  if(type==='chair'||type==='stool') ry=Math.round(ry/(Math.PI/2))*(Math.PI/2);
   PROPMESH.push({t:type,x:x,z:z,ry:ry,y:y,s:s});
   let so=null;
   if(y<0.05 && type!=='win' && type!=='frame' && type!=='mirror') so=solid(x,z,p.w*s,p.d*s,p.h*s);
