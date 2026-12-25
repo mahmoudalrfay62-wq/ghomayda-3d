@@ -453,7 +453,7 @@
     if (typeof v === 'string' && v.charCodeAt(0) === 126 && REG.has(v)) return REG.get(v);
     return _atob(v);
   };
-  var MANIFEST = [{"k":"~0","f":"assets/a00.bin","g":"chars","n":44592},{"k":"~1","f":"assets/a01.bin","g":"chars","n":44592},{"k":"~2","f":"assets/a02.bin","g":"chars","n":24888},{"k":"~3","f":"assets/a03.bin","g":"chars","n":40104},{"k":"~4","f":"assets/a04.bin","g":"chars","n":40104},{"k":"~5","f":"assets/a05.bin","g":"chars","n":24270},{"k":"~6","f":"assets/a06.bin","g":"chars","n":40176},{"k":"~7","f":"assets/a07.bin","g":"chars","n":40176},{"k":"~8","f":"assets/a08.bin","g":"chars","n":24174},{"k":"~9","f":"assets/a09.bin","g":"chars","n":42132},{"k":"~10","f":"assets/a10.bin","g":"chars","n":42132},{"k":"~11","f":"assets/a11.bin","g":"chars","n":25578},{"k":"~12","f":"assets/a12.bin","g":"chars","n":38352},{"k":"~13","f":"assets/a13.bin","g":"chars","n":38352},{"k":"~14","f":"assets/a14.bin","g":"chars","n":23526},{"k":"~15","f":"assets/a15.bin","g":"chars","n":58296},{"k":"~16","f":"assets/a16.bin","g":"chars","n":58296},{"k":"~17","f":"assets/a17.bin","g":"chars","n":31728},{"k":"~18","f":"assets/a18.bin","g":"chars","n":19432},{"k":"~19","f":"assets/a19.bin","g":"chars","n":19432},{"k":"~20","f":"assets/a20.bin","g":"chars","n":60576},{"k":"~21","f":"assets/a21.bin","g":"chars","n":60576},{"k":"~22","f":"assets/a22.bin","g":"chars","n":30624},{"k":"~23","f":"assets/a23.bin","g":"chars","n":20192},{"k":"~24","f":"assets/a24.bin","g":"chars","n":20192},{"k":"~25","f":"assets/a25.bin","g":"chars","n":15144},{"k":"~26","f":"assets/a26.bin","g":"chars","n":44592},{"k":"~27","f":"assets/a27.bin","g":"chars","n":44592},{"k":"~28","f":"assets/a28.bin","g":"chars","n":25680},{"k":"~29","f":"assets/a29.bin","g":"props","n":16092},{"k":"~30","f":"assets/a30.bin","g":"props","n":16092},{"k":"~31","f":"assets/a31.bin","g":"props","n":16092},{"k":"~32","f":"assets/a32.bin","g":"props","n":16092},{"k":"~33","f":"assets/a33.bin","g":"props","n":16092},{"k":"~34","f":"assets/a34.bin","g":"props","n":16092},{"k":"~35","f":"assets/a35.bin","g":"gun","n":517332},{"k":"~36","f":"assets/a36.bin","g":"gun","n":517332},{"k":"~37","f":"assets/a37.bin","g":"gun","n":517332},{"k":"~38","f":"assets/a38.bin","g":"gun","n":277332}];
+  var MANIFEST = [{"k":"~0","f":"assets/a00.b64","g":"chars","n":59456},{"k":"~1","f":"assets/a01.b64","g":"chars","n":59456},{"k":"~2","f":"assets/a02.b64","g":"chars","n":33184},{"k":"~3","f":"assets/a03.b64","g":"chars","n":53472},{"k":"~4","f":"assets/a04.b64","g":"chars","n":53472},{"k":"~5","f":"assets/a05.b64","g":"chars","n":32360},{"k":"~6","f":"assets/a06.b64","g":"chars","n":53568},{"k":"~7","f":"assets/a07.b64","g":"chars","n":53568},{"k":"~8","f":"assets/a08.b64","g":"chars","n":32232},{"k":"~9","f":"assets/a09.b64","g":"chars","n":56176},{"k":"~10","f":"assets/a10.b64","g":"chars","n":56176},{"k":"~11","f":"assets/a11.b64","g":"chars","n":34104},{"k":"~12","f":"assets/a12.b64","g":"chars","n":51136},{"k":"~13","f":"assets/a13.b64","g":"chars","n":51136},{"k":"~14","f":"assets/a14.b64","g":"chars","n":31368},{"k":"~15","f":"assets/a15.b64","g":"chars","n":77728},{"k":"~16","f":"assets/a16.b64","g":"chars","n":77728},{"k":"~17","f":"assets/a17.b64","g":"chars","n":42304},{"k":"~18","f":"assets/a18.b64","g":"chars","n":25912},{"k":"~19","f":"assets/a19.b64","g":"chars","n":25912},{"k":"~20","f":"assets/a20.b64","g":"chars","n":80768},{"k":"~21","f":"assets/a21.b64","g":"chars","n":80768},{"k":"~22","f":"assets/a22.b64","g":"chars","n":40832},{"k":"~23","f":"assets/a23.b64","g":"chars","n":26924},{"k":"~24","f":"assets/a24.b64","g":"chars","n":26924},{"k":"~25","f":"assets/a25.b64","g":"chars","n":20192},{"k":"~26","f":"assets/a26.b64","g":"chars","n":59456},{"k":"~27","f":"assets/a27.b64","g":"chars","n":59456},{"k":"~28","f":"assets/a28.b64","g":"chars","n":34240},{"k":"~29","f":"assets/a29.b64","g":"props","n":21456},{"k":"~30","f":"assets/a30.b64","g":"props","n":21456},{"k":"~31","f":"assets/a31.b64","g":"props","n":21456},{"k":"~32","f":"assets/a32.b64","g":"props","n":21456},{"k":"~33","f":"assets/a33.b64","g":"props","n":21456},{"k":"~34","f":"assets/a34.b64","g":"props","n":21456},{"k":"~35","f":"assets/a35.b64","g":"gun","n":689776},{"k":"~36","f":"assets/a36.b64","g":"gun","n":689776},{"k":"~37","f":"assets/a37.b64","g":"gun","n":689776},{"k":"~38","f":"assets/a38.b64","g":"gun","n":369776}];
   var boot = document.getElementById('liteBoot'),
       msg  = document.getElementById('liteMsg'),
       bar  = document.getElementById('liteBar'),
@@ -481,11 +481,9 @@
   function get(a, tries){
     tries = tries || 0;
     return fetch(a.f, { cache: 'force-cache' })
-      .then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); return r.arrayBuffer(); })
-      .then(function(buf){
-        var u = new Uint8Array(buf), s = '', CH = 0x8000;
-        for (var i = 0; i < u.length; i += CH) s += String.fromCharCode.apply(null, u.subarray(i, i + CH));
-        REG.set(a.k, s);
+      .then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
+      .then(function(txt){
+        REG.set(a.k, _atob(txt));
         if (a.g !== 'gun') { done += a.n; paint(); }
       })
       .catch(function(e){
@@ -513,12 +511,8 @@
     gunTotal = items.reduce(function(t, a){ return t + a.n; }, 0);
     Promise.all(items.map(function(a){
       return fetch(a.f, { cache: 'force-cache' })
-        .then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); return r.arrayBuffer(); })
-        .then(function(buf){
-          var u = new Uint8Array(buf), s = '', CH = 0x8000;
-          for (var i = 0; i < u.length; i += CH) s += String.fromCharCode.apply(null, u.subarray(i, i + CH));
-          REG.set(a.k, s); gunLoaded += a.n; gunChip();
-        });
+        .then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
+        .then(function(txt){ REG.set(a.k, _atob(txt)); gunLoaded += a.n; gunChip(); });
     })).then(function(){ gunState = 'done'; gunChip(); })
        .catch(function(){ gunState = 'error'; gunChip(); });
   }
