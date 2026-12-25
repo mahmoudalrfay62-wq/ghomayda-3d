@@ -53,7 +53,7 @@ body{
 #select > *{pointer-events:auto}
 
 #selTop{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
-.titleWrap{display:flex;flex-direction:column;gap:4px;align-items:flex-start;max-width:min(300px,44vw)}
+.titleWrap{display:flex;flex-direction:column;gap:4px;align-items:flex-start;max-width:300px}
 .title{font-size:22px;font-weight:900;letter-spacing:-.4px;color:var(--ink);
   text-shadow:0 2px 0 #fff, 0 3px 8px rgba(0,0,0,.12)}
 .title span{color:var(--orange2)}
@@ -71,7 +71,7 @@ body{
 #selMid{flex:1 1 auto;pointer-events:none;min-height:0}
 #selMid > *{pointer-events:auto}
 #card{
-  width:min(248px,34vw);margin-top:4px;background:#fffdf7e6;border:2px solid var(--line);
+  width:248px;margin-top:4px;background:#fffdf7e6;border:2px solid var(--line);
   border-radius:15px;padding:8px 11px;box-shadow:0 6px 18px rgba(20,40,60,.16);
   backdrop-filter:blur(2px);transition:opacity .2s ease;
 }
@@ -105,7 +105,7 @@ body{
 @keyframes pulse{50%{transform:scale(1.06)}}
 
 #play{
-  font-size:22px;font-weight:900;padding:12px 34px;border-radius:18px;min-width:min(420px,74vw);
+  font-size:22px;font-weight:900;padding:12px 34px;border-radius:18px;min-width:420px;
   background:linear-gradient(#ffb35e,var(--orange));border:2px solid var(--orange3);
   color:#fff;text-shadow:0 2px 0 #b95a1c;box-shadow:0 6px 0 var(--orange3),0 12px 22px rgba(224,118,42,.32);
 }
@@ -198,11 +198,11 @@ body{
   background:#141a20c4;backdrop-filter:blur(3px);padding:16px;overflow:auto;z-index:20}
 .ov.on{display:flex}
 .ov h2{margin:0 0 12px;font-size:20px;font-weight:900;color:#fff}
-.pauseCol{display:flex;flex-direction:column;gap:10px;width:min(320px,86vw)}
+.pauseCol{display:flex;flex-direction:column;gap:10px;width:320px}
 .pauseCol .big{width:100%;font-size:16px;padding:14px}
 
 #settings .setCard{background:var(--cream);border:2px solid var(--line);border-radius:20px;
-  padding:16px;width:min(420px,92vw);box-shadow:0 10px 30px rgba(0,0,0,.3)}
+  padding:16px;width:420px;box-shadow:0 10px 30px rgba(0,0,0,.3)}
 #settings h2{color:var(--ink)}
 .setRow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;
   font-size:13px;font-weight:800;color:var(--ink2)}
@@ -218,7 +218,7 @@ body{
 
 /* game over */
 .endCard{background:var(--cream);border:2px solid var(--line);border-radius:22px;padding:18px;
-  width:min(430px,92vw);text-align:center;box-shadow:0 12px 34px rgba(0,0,0,.35)}
+  width:430px;text-align:center;box-shadow:0 12px 34px rgba(0,0,0,.35)}
 .endCard h2{margin:4px 0 6px;font-size:22px;color:var(--ink)}
 .endCard p{margin:0 0 12px;font-size:13px;font-weight:700;color:var(--ink2);line-height:1.6}
 .endBadge{font-size:34px;line-height:1}
@@ -253,14 +253,14 @@ body{
 #roomsBox{display:flex;flex-direction:column;gap:6px;min-height:0}
 #roomsHead{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;font-weight:900;color:var(--ink)}
 #roomsHead .btn{font-size:11px;padding:5px 10px;border-radius:10px}
-#roomsList{display:flex;flex-direction:column;gap:6px;max-height:34vh;overflow:auto}
+#roomsList{display:flex;flex-direction:column;gap:6px;max-height:122px;overflow:auto}
 .roomRow{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fffdf7;
   border:2px solid var(--line);border-radius:12px;padding:7px 10px;font-size:12px;font-weight:800}
 .roomRow .code{font-weight:900;letter-spacing:2px;color:var(--orange2)}
 .roomRow .btn{font-size:11px;padding:4px 10px;border-radius:9px}
 .rEmpty{font-size:11px;font-weight:700;color:var(--ink2);text-align:center;padding:10px}
 .chatBox{display:flex;flex-direction:column;gap:6px;flex:1 1 auto;min-height:0}
-.chatLog{flex:1 1 auto;min-height:64px;max-height:26vh;overflow:auto;background:#fffdf7;
+.chatLog{flex:1 1 auto;min-height:64px;max-height:94px;overflow:auto;background:#fffdf7;
   border:2px solid var(--line);border-radius:12px;padding:8px;font-size:12px;font-weight:700;
   display:flex;flex-direction:column;gap:4px}
 .chatLog .who{color:var(--orange2);font-weight:900}
@@ -273,7 +273,7 @@ body{
 #netMsg{font-size:12px;font-weight:800;color:#ffd9cf;min-height:16px;text-align:center}
 #netManual{display:none}
 #netManual.on{display:block;position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);
-  width:min(420px,92vw);max-height:86vh;overflow:auto;z-index:900;background:var(--cream);
+  width:420px;max-height:310px;overflow:auto;z-index:900;background:var(--cream);
   border:2px solid var(--line);border-radius:16px;padding:10px 12px;
   font-size:11px;font-weight:800;color:var(--ink2);box-shadow:0 18px 50px #00000066}
 #netManualBtn{font-size:10px;font-weight:800;color:var(--orange2);background:none;border:0;
@@ -309,7 +309,7 @@ body{
 
 /* chat overlay */
 #chatOv .chatCard{background:var(--cream);border:2px solid var(--line);border-radius:18px;padding:12px;
-  width:min(420px,92vw);display:flex;flex-direction:column;gap:8px}
+  width:420px;display:flex;flex-direction:column;gap:8px}
 .chatHead{display:flex;align-items:center;justify-content:space-between;font-size:14px;font-weight:900;color:var(--ink)}
 .chatHead button{font-size:18px;font-weight:900;background:none;border:none;color:var(--ink2);cursor:pointer}
 
@@ -347,7 +347,7 @@ body.netOpen #micFix,body.netOpen #sndBtn{display:none !important}
 #linkRow input{flex:1 1 auto;min-width:0;font-size:10px;padding:6px 8px;text-align:left;direction:ltr}
 #scanOv{position:fixed;inset:0;background:#000d;display:none;align-items:center;justify-content:center;z-index:1500}
 #scanOv.on{display:flex}
-#scanOv video{width:min(78vw,520px);border-radius:16px;background:#000}
+#scanOv video{width:300px;border-radius:16px;background:#000}
 #scanOv .x{position:absolute;top:14px;left:14px}
 #installChip{position:fixed;left:12px;bottom:12px;display:none;align-items:center;gap:8px;
   background:#fffdf7ee;border:2px solid var(--line);border-radius:14px;padding:7px 10px;
@@ -362,53 +362,20 @@ body.netOpen #micFix,body.netOpen #sndBtn{display:none !important}
 @keyframes loadbar{0%{transform:scaleX(.1);transform-origin:right}50%{transform:scaleX(1);transform-origin:right}
   51%{transform-origin:left}100%{transform:scaleX(.1);transform-origin:left}}
 
-/* ---------------- narrow screens ---------------- */
-@media (max-width:560px){
-  .title{font-size:20px}
-  #card{width:min(190px,44vw);padding:9px 11px}
-  #cName{font-size:16px}
-  #cLine,#cTrait{font-size:10px}
-  #play{font-size:19px;padding:13px 22px;min-width:min(320px,86vw)}
-  .startMinor .btn{font-size:11px;padding:7px 10px}
-  #eyeWrap{width:104px}
-  .netBody{flex-direction:column}
-  #roomsList{max-height:20vh}
-  /* a phone held upright: one column under the other, the panel scrolls */
-  #net{overflow-y:auto;overflow-x:hidden;padding:10px}
-  .netBody{flex-direction:column;overflow:visible;min-height:0}
-  .netCol{flex:0 0 auto;overflow:visible;padding:10px}
-  #roomsList{max-height:24vh}
-  .chatLog{max-height:18vh}
-  #netStartBtn{margin-top:2px}
-}
-/* ---------------- portrait: menus work upright, the round asks for landscape ---------------- */
-@media (orientation:portrait){
-  #select{padding:10px 12px 12px}
-  #selTop{flex-direction:column;align-items:stretch;gap:8px}
-  .titleWrap{text-align:center}
-  #roleRow{justify-content:center;gap:5px}
-  /* the card sits under the character, never over his face */
-  #card{position:absolute;left:14px;right:auto;top:52%;width:calc(100% - 28px);max-width:none;
-    margin:0;box-sizing:border-box}
-  #roleRow .pill{font-size:11px;padding:5px 9px;white-space:nowrap}
-  .startMinor{justify-content:center;order:-1}
-  #selMid{min-height:52px}
-  #navRow{align-self:center}
-  #mapRow{padding:0 4px}
-  #mapPills{flex-wrap:wrap;justify-content:center;overflow:visible;padding:2px 4px 4px}
-  #play{width:100%;min-width:0;max-width:none;font-size:20px;padding:12px 16px}
-  #net .netBody{flex-direction:column}
-  .chatLog{max-height:16vh}
-}
-@media (max-height:420px){
-  /* the online panel has to fit a landscape phone: three columns, everything one notch smaller */
+/* the box is always 740x360, so there is no narrow-screen variant any more: the pieces are
+   sized once, in the design units the whole screen is drawn in. */
+/* there is one layout only: the landscape box. a phone held upright gets the rotate screen,
+   never a second set of rules that could disagree with the round. */
+
+  /* these sizes were behind a max-height query, which a phone held upright never matched even
+     though the design box is the same 360 tall. the box is fixed now, so they always apply. */
   .netCol{gap:5px}
   .netHead h2{font-size:16px}
   #net .btn{font-size:11px;padding:6px 10px;border-radius:11px}
   .secT{font-size:11px}
   .nsub{font-size:10px;line-height:1.35}
   .roomCode{font-size:19px;letter-spacing:1px;padding:4px 7px}
-  .chatLog{min-height:38px;max-height:16vh}
+  .chatLog{min-height:38px;max-height:58px}
   #micStat{font-size:10px}
   #netMsg{font-size:11px;padding:4px 8px}
   .chatRow input{font-size:11px;padding:5px 8px}
@@ -419,7 +386,7 @@ body.netOpen #micFix,body.netOpen #sndBtn{display:none !important}
   #roomQr{width:56px;height:56px}
   #netList{max-height:36px;overflow:auto;font-size:10px}
   #roomsBox{flex:0 0 auto;min-height:0}
-  #roomsList{overflow:auto;max-height:22vh}
+  #roomsList{overflow:auto;max-height:79px}
   /* the lobby chat does not fit a landscape phone; the in-round chat is still there */
   #net .chatBox{display:none}
   #net #micStat{margin-top:auto}
@@ -458,7 +425,7 @@ body.netOpen #micFix,body.netOpen #sndBtn{display:none !important}
   #cName{font-size:15px}
   #cLine,#cTrait{font-size:10px}
   .mapPill{font-size:11px;padding:6px 11px}
-}
+
 </style>
 </head>
 <body>
@@ -1698,6 +1665,521 @@ function drawProp(t,x,y,z,ry,s){
   flat(m,mx);
   return true;
 }
+
+/* ================= clean props (v94) =================
+   the old shop and yard pieces were built from dark slats and iron bands; at phone size those
+   bands read as stains. every piece here is one body colour plus one lighter top and a single
+   accent, so it reads clean at any distance. footprints are unchanged where a piece replaces an
+   older one, so the authored spots in the maps still fit. */
+
+/* ---------- rewritten in the clean style (same footprints) ---------- */
+defProp('crate',(b,x,z,s,ry)=>{
+  const {P}=FX(b,x,z,ry), S=s;
+  P(0,0.34*S,0,0.72*S,0.66*S,0.64*S,'#d8a267');       // body
+  P(0,0.68*S,0,0.76*S,0.06*S,0.68*S,'#e8b97f');       // lid, a shade lighter
+  P(0,0.38*S,0,0.74*S,0.10*S,0.66*S,'#c98f5a');       // one band, mid tone
+},0.74,0.66,0.72);
+
+defProp('barrel',(b,x,z,s,ry)=>{
+  const {R}=FX(b,x,z,ry), S=s;
+  R(0,0,0,0.32*S,0.84*S,16,'#c98f5a');
+  R(0,0.80*S,0,0.30*S,0.06*S,16,'#dda876');
+},0.66,0.66,0.86);
+
+defProp('hay',(b,x,z,s,ry)=>{
+  const {P,R}=FX(b,x,z,ry), S=s;
+  R(0,0,0,0.44*S,0.76*S,12,'#e6cd8a');
+  P(0,0.74*S,0,0.70*S,0.06*S,0.70*S,'#f0daa0');
+},0.88,0.88,0.82);
+
+defProp('sack',(b,x,z,s,ry)=>{
+  const {P,R}=FX(b,x,z,ry), S=s;
+  R(0,0,0,0.28*S,0.52*S,10,'#dcc9a2');
+  R(0,0.50*S,0,0.18*S,0.14*S,10,'#e8d8b6');
+  P(0,0.60*S,0,0.16*S,0.05*S,0.16*S,'#c9b58d');
+},0.58,0.58,0.66);
+
+defProp('box',(b,x,z,s,ry)=>{
+  const {P}=FX(b,x,z,ry), S=s;
+  P(0,0.31*S,0,0.62*S,0.62*S,0.54*S,'#e0b98c');
+  P(0,0.63*S,0,0.64*S,0.04*S,0.56*S,'#efcda6');
+},0.64,0.56,0.66);
+
+defProp('jar',(b,x,z,s,ry)=>{
+  const {R}=FX(b,x,z,ry), S=s;
+  R(0,0,0,0.24*S,0.60*S,14,'#cf9a63');
+  R(0,0.58*S,0,0.16*S,0.10*S,14,'#e0b184');
+},0.50,0.50,0.70);
+
+defProp('bin',(b,x,z,s,ry)=>{
+  const {R}=FX(b,x,z,ry), S=s;
+  R(0,0,0,0.24*S,0.62*S,14,'#cbd4d8');
+  R(0,0.60*S,0,0.26*S,0.06*S,14,'#dde5e8');
+},0.52,0.52,0.68);
+
+/* ---------- new pieces ---------- */
+defProp('locker',(b,x,z,s,ry)=>{            /* دولاب مدرسي */
+  const {P}=FX(b,x,z,ry), S=s;
+  P(0,0.86*S,0,0.66*S,1.66*S,0.50*S,'#7fa8c9');
+  P(0,0.84*S,0,0.62*S,1.40*S,0.52*S,'#8fb6d4');
+  P(0,0.86*S,0.27*S,0.02*S,1.30*S,0.02*S,'#5f87a8');
+  P(0,0.86*S,0.29*S,0.10*S,0.10*S,0.04*S,'#4f7796');
+  P(0,1.70*S,0,0.70*S,0.06*S,0.54*S,'#9cc2dd');
+},0.70,0.54,1.74);
+
+defProp('desk',(b,x,z,s,ry)=>{              /* ديسك */
+  const {P}=FX(b,x,z,ry), S=s;
+  P(0,0.70*S,0,1.10*S,0.06*S,0.58*S,'#e6cfa4');
+  P(0,0.38*S,0.24*S,1.06*S,0.60*S,0.05*S,'#d9c095');
+  for(const sx of [-0.48,0.48]) P(sx*S,0.35*S,-0.22*S,0.06*S,0.70*S,0.06*S,'#b9a179');
+  P(0,0.74*S,0,1.06*S,0.02*S,0.56*S,'#f2dcb4');
+},1.12,0.60,0.76);
+
+defProp('suitcase',(b,x,z,s,ry)=>{          /* شنطة سفر */
+  const {P}=FX(b,x,z,ry), S=s;
+  P(0,0.30*S,0,0.46*S,0.56*S,0.26*S,'#6f8fc4');
+  P(0,0.30*S,0,0.47*S,0.06*S,0.27*S,'#8aa8d8');
+  P(0,0.60*S,0,0.16*S,0.06*S,0.06*S,'#4f6f9f');
+},0.48,0.28,0.64);
+
+defProp('kiosk',(b,x,z,s,ry)=>{             /* كشك */
+  const {P}=FX(b,x,z,ry), S=s;
+  P(0,0.50*S,0,1.24*S,1.00*S,0.80*S,'#e8b26a');
+  P(0,1.06*S,0,1.34*S,0.10*S,0.90*S,'#f0c383');
+  for(const sx of [-0.52,0.52]) P(sx*S,1.36*S,0,0.08*S,0.50*S,0.08*S,'#c9945a');
+  P(0,1.62*S,0,1.30*S,0.08*S,0.88*S,'#e0674f');
+},1.30,0.86,1.66);
+
+defProp('planter',(b,x,z,s,ry)=>{           /* أصيص */
+  const {P,R}=FX(b,x,z,ry), S=s;
+  R(0,0,0,0.28*S,0.42*S,10,'#cf8a63');
+  P(0,0.44*S,0,0.44*S,0.05*S,0.44*S,'#8f6a4a');
+  R(0,0.48*S,0,0.30*S,0.30*S,8,'#5fbf5a');
+  R(0,0.68*S,0,0.18*S,0.16*S,8,'#6fce66');
+},0.56,0.56,0.60);
+
+defProp('kitbox',(b,x,z,s,ry)=>{            /* صندوق معدات */
+  const {P}=FX(b,x,z,ry), S=s;
+  P(0,0.22*S,0,0.84*S,0.44*S,0.50*S,'#e08a5a');
+  P(0,0.46*S,0,0.88*S,0.06*S,0.54*S,'#f0a070');
+  P(0,0.52*S,0,0.22*S,0.05*S,0.06*S,'#c96f45');
+},0.86,0.52,0.50);
+
+defProp('ballcrate',(b,x,z,s,ry)=>{         /* صندوق كور */
+  const {P,R}=FX(b,x,z,ry), S=s;
+  P(0,0.22*S,0,0.80*S,0.44*S,0.62*S,'#d8a267');
+  R(-0.16*S,0.50*S,0,0.16*S,0.16*S,10,'#f2ede2');
+  R(0.16*S,0.50*S,0.10*S,0.16*S,0.16*S,10,'#f2ede2');
+  R(0.02*S,0.50*S,-0.14*S,0.16*S,0.16*S,10,'#f2ede2');
+},0.80,0.62,0.68);
+
+defProp('laundry',(b,x,z,s,ry)=>{           /* سلة غسيل */
+  const {P,R}=FX(b,x,z,ry), S=s;
+  R(0,0,0,0.30*S,0.56*S,12,'#9fc4dd');
+  P(0,0.58*S,0,0.56*S,0.05*S,0.56*S,'#cfe2f0');
+  P(0,0.62*S,0,0.30*S,0.06*S,0.24*S,'#f0a0b8');
+},0.58,0.58,0.66);
+
+defProp('stall',(b,x,z,s,ry)=>{             /* بسطة */
+  const {P}=FX(b,x,z,ry), S=s;
+  P(0,0.40*S,0,1.40*S,0.80*S,0.90*S,'#d8a267');
+  P(0,0.82*S,0,1.44*S,0.06*S,0.94*S,'#e8b97f');
+  for(const sx of [-0.64,0.64]) P(sx*S,1.10*S,0,0.07*S,0.60*S,0.07*S,'#b9834f');
+  P(0,1.42*S,0,1.52*S,0.08*S,1.00*S,'#e0674f');
+  P(0,0.90*S,0.30*S,0.30*S,0.16*S,0.24*S,'#f2c94c');
+},1.44,0.94,1.46);
+
+defProp('trough',(b,x,z,s,ry)=>{            /* حوض */
+  const {P}=FX(b,x,z,ry), S=s;
+  P(0,0.24*S,0,1.16*S,0.48*S,0.58*S,'#c9c0a8');
+  P(0,0.48*S,0,1.02*S,0.06*S,0.46*S,'#7fc8e8');
+  P(0,0.50*S,0,1.16*S,0.04*S,0.58*S,'#dcd4bc');
+},1.18,0.60,0.54);
+
+defProp('vegbasket',(b,x,z,s,ry)=>{         /* سلة خضار */
+  const {P,R}=FX(b,x,z,ry), S=s;
+  R(0,0,0,0.26*S,0.30*S,12,'#d9b071');
+  R(0,0.28*S,0,0.24*S,0.12*S,12,'#6fce66');
+  R(0.10*S,0.30*S,0.06*S,0.12*S,0.12*S,10,'#e0674f');
+},0.52,0.52,0.40);
+
+defProp('woodpile',(b,x,z,s,ry)=>{          /* حطب */
+  const {P}=FX(b,x,z,ry), S=s;
+  for(const zz of [-0.16,0,0.16]) P(0,0.12*S,zz*S,0.76*S,0.22*S,0.15*S,'#c98f5a');
+  P(0,0.24*S,0,0.80*S,0.06*S,0.50*S,'#dda876');
+},0.80,0.52,0.46);
+
+defProp('benchteam',(b,x,z,s,ry)=>{         /* دكة بدلاء */
+  const {P}=FX(b,x,z,ry), S=s;
+  P(0,0.44*S,0,1.60*S,0.07*S,0.50*S,'#8fb6d4');
+  P(0,0.62*S,-0.22*S,1.60*S,0.30*S,0.06*S,'#9cc2dd');
+  for(const sx of [-0.70,0.70]) P(sx*S,0.22*S,0,0.07*S,0.44*S,0.44*S,'#5f87a8');
+},1.62,0.52,0.78);
+
+defProp('cafetable',(b,x,z,s,ry)=>{         /* طرابيزة كافيه */
+  const {P,R}=FX(b,x,z,ry), S=s;
+  R(0,0.68*S,0,0.42*S,0.06*S,16,'#f0e0c0');
+  R(0,0,0,0.06*S,0.68*S,8,'#b9a179');
+  R(0,0,0,0.22*S,0.04*S,10,'#b9a179');
+},0.88,0.88,0.74);
+
+/* ================= per-map dressing =================
+   each map swaps the shared shop set for its own pieces. a substitution that cannot be placed
+   safely is dropped, never forced: a missing prop is better than a blocked doorway. */
+const DRESS={
+  stadium:{crate:'kitbox', ball:'ball', bench:'benchteam', bin:'bin', barrel:'barrel'},
+  school: {crate:'locker', bench:'desk', stool:'chair', bin:'bin', sack:'suitcase', ball:'ball',
+           plant:'planter', vase:'vase', jar:null},
+  court:  {crate:'ballcrate', ball:'ball', bin:'bin', stool:'chair'},
+  bazaar: {crate:'crate', sack:'sack', barrel:'barrel', jar:'jar', bin:'bin', vase:'vase',
+           plant:'planter', rugroll:'rugroll'},
+  farm:   {hay:'hay', crate:'crate', sack:'sack', barrel:'barrel', jar:'jar'},
+  station:{bench:'chair', crate:'suitcase', sack:'suitcase', bin:'bin'},
+  funfair:{bench:'bench', crate:'kiosk', barrel:'barrel', bin:'bin', ball:'ball', plant:'planter'},
+  harbour:{crate:'crate', barrel:'barrel', sack:'sack', box:'box', jar:'jar', bench:'bench'},
+  camp:   {crate:'crate', barrel:'barrel', hay:'hay', sack:'woodpile', bin:'bin', jar:'jar'},
+  house:  {}
+};
+/* the pieces a player may turn into: scenery on the wall (frames, mirrors) and flat rugs never are */
+const NO_DIS={frame:1,mirror:1,rug:1,win:1,lamp:1,clock:1,plant:1};
+let DRESS_ON=null, DRESS_LOG=[], DRESS_SPAWN=null;
+function propFits(type,x,z,s,ry,spawn){
+  const p=PROP[type]; if(!p) return false;
+  const w=p.w*s, d=p.d*s;
+  const ax=Math.abs(Math.cos(ry||0))*w/2+Math.abs(Math.sin(ry||0))*d/2;
+  const az=Math.abs(Math.sin(ry||0))*w/2+Math.abs(Math.cos(ry||0))*d/2;
+  const box={x0:x-ax,x1:x+ax,z0:z-az,z1:z+az};
+  if(spawn && Math.hypot(x-spawn[0],z-spawn[1])<1.5) return false;
+  for(const o of OBJECTS){
+    const q=PROP[o.type]; if(!q) continue;
+    const qw=q.w*o.s, qd=q.d*o.s, r=o.ry||0;
+    const bx=Math.abs(Math.cos(r))*qw/2+Math.abs(Math.sin(r))*qd/2;
+    const bz=Math.abs(Math.sin(r))*qw/2+Math.abs(Math.cos(r))*qd/2;
+    if(box.x0 < o.x+bx-0.10 && box.x1 > o.x-bx+0.10 &&
+       box.z0 < o.z+bz-0.10 && box.z1 > o.z-bz+0.10) return false;
+  }
+  for(const s2 of SOLIDS){
+    if(s2.h<1.6) continue;                    /* props are not walls */
+    if(box.x0 < s2.x1-0.22 && box.x1 > s2.x0+0.22 &&
+       box.z0 < s2.z1-0.22 && box.z1 > s2.z0+0.22) return false;
+  }
+  return true;
+}
+/* audit: overlaps, wall crossings, spawn clearance, and door clearance where the map records doors */
+function auditMap(id){
+  const out={id:id, props:OBJECTS.length, overlap:0, wall:0, spawn:0, door:0};
+  let sp=null; try{ sp=[START.x,START.z]; }catch(e){}
+  const doors=[];
+  for(const r of (typeof ROOMS!=='undefined'?ROOMS:[])){
+    if(!r.door) continue;
+    doors.push(r.door[0]==='x'? {x:r.door[1], z:(r.z0+r.z1)/2} : {x:(r.x0+r.x1)/2, z:r.door[1]});
+  }
+  for(let i=0;i<OBJECTS.length;i++){
+    const a=OBJECTS[i], pa=PROP[a.type]; if(!pa) continue;
+    if(a.y>0.05) continue;                 /* frames, mirrors and rugs: no collision, no target */
+    const aw=pa.w*a.s, ad=pa.d*a.s, ar=a.ry||0;
+    const ax=Math.abs(Math.cos(ar))*aw/2+Math.abs(Math.sin(ar))*ad/2;
+    const az=Math.abs(Math.sin(ar))*aw/2+Math.abs(Math.cos(ar))*ad/2;
+    if(sp && Math.hypot(a.x-sp[0],a.z-sp[1])<1.5) out.spawn++;
+    for(const d of doors) if(Math.hypot(a.x-d.x,a.z-d.z)<0.9+Math.max(ax,az)) out.door++;
+    const hw=aw/2, hd=ad/2;                     /* the prop's own collision box is not a wall */
+    const own=(s2)=> Math.abs(s2.x0-(a.x-hw))<0.02 && Math.abs(s2.x1-(a.x+hw))<0.02 &&
+                     Math.abs(s2.z0-(a.z-hd))<0.02 && Math.abs(s2.z1-(a.z+hd))<0.02;
+    for(const s2 of SOLIDS){
+      if(s2.h<1.6 || own(s2)) continue;
+      if(a.x-ax < s2.x1-0.05 && a.x+ax > s2.x0+0.05 && a.z-az < s2.z1-0.05 && a.z+az > s2.z0+0.05){ out.wall++; break; }
+    }
+    for(let j=i+1;j<OBJECTS.length;j++){
+      const b=OBJECTS[j], pb=PROP[b.type]; if(!pb) continue;
+      const bw=pb.w*b.s, bd=pb.d*b.s, br=b.ry||0;
+      const bx=Math.abs(Math.cos(br))*bw/2+Math.abs(Math.sin(br))*bd/2;
+      const bz=Math.abs(Math.sin(br))*bw/2+Math.abs(Math.cos(br))*bd/2;
+      if(a.x-ax < b.x+bx-0.10 && a.x+ax > b.x-bx+0.10 && a.z-az < b.z+bz-0.10 && a.z+az > b.z-bz+0.10){ out.overlap++; break; }
+    }
+  }
+  return out;
+}
+
+/* the apartment was authored long before this rule. rather than move eighty pieces by hand,
+   anything that overlaps another piece, sits on the spawn or crowds a doorway is taken out.
+   a missing chair is better than a doorway he cannot walk through. */
+function pruneProps(){
+  let sp=null; try{ sp=[START.x,START.z]; }catch(e){}   /* START is declared in a later file: TDZ */
+
+  const doors=[];
+  for(const r of (typeof ROOMS!=='undefined'?ROOMS:[])){
+    if(!r.door) continue;
+    doors.push(r.door[0]==='x'? {x:r.door[1], z:(r.z0+r.z1)/2} : {x:(r.x0+r.x1)/2, z:r.door[1]});
+  }
+  let removed=0;
+  for(let i=OBJECTS.length-1;i>=0;i--){
+    const a=OBJECTS[i], pa=PROP[a.type]; if(!pa) continue;
+    if(a.y>0.05) continue;                                  /* wall pieces stay */
+    const aw=pa.w*a.s, ad=pa.d*a.s, ar=a.ry||0;
+    const ax=Math.abs(Math.cos(ar))*aw/2+Math.abs(Math.sin(ar))*ad/2;
+    const az=Math.abs(Math.sin(ar))*aw/2+Math.abs(Math.cos(ar))*ad/2;
+    let bad=false;
+    if(sp && Math.hypot(a.x-sp[0],a.z-sp[1])<1.5) bad=true;
+    if(!bad) for(const d of doors) if(Math.hypot(a.x-d.x,a.z-d.z)<0.9+Math.max(ax,az)){ bad=true; break; }
+    if(!bad) for(let j=0;j<OBJECTS.length && !bad;j++){
+      if(j===i) continue;
+      const b=OBJECTS[j], pb=PROP[b.type]; if(!pb) continue;
+      const bw=pb.w*b.s, bd=pb.d*b.s, br=b.ry||0;
+      const bx=Math.abs(Math.cos(br))*bw/2+Math.abs(Math.sin(br))*bd/2;
+      const bz=Math.abs(Math.sin(br))*bw/2+Math.abs(Math.cos(br))*bd/2;
+      if(a.x-ax < b.x+bx-0.10 && a.x+ax > b.x-bx+0.10 && a.z-az < b.z+bz-0.10 && a.z+az > b.z-bz+0.10) bad=true;
+    }
+    if(!bad) for(const s2 of SOLIDS){
+      if(s2===a._sol || s2.h<1.6) continue;
+      if(a.x-ax < s2.x1-0.05 && a.x+ax > s2.x0+0.05 && a.z-az < s2.z1-0.05 && a.z+az > s2.z0+0.05){ bad=true; break; }
+    }
+    if(!bad) continue;
+    if(a._sol){ const k=SOLIDS.indexOf(a._sol); if(k>=0) SOLIDS.splice(k,1); }
+    for(let k=PROPMESH.length-1;k>=0;k--){
+      const m=PROPMESH[k];
+      if(m.x===a.x && m.z===a.z && m.t===a.type){ PROPMESH.splice(k,1); break; }
+    }
+    OBJECTS.splice(i,1); removed++;
+  }
+  return removed;
+}
+/* ================= per-map vocabulary (v95) =================
+   the shared shop set (crate, sack, barrel, jar) was reading the same on all ten maps, which is
+   exactly what he kept seeing. each place now has pieces that only make sense there: a chicken
+   coop and a bale in the farm, a net roll and a buoy in the harbour, a trolley and a suitcase at
+   the station, balloons and two different stalls in the funfair. the generic cargo stays only
+   where cargo belongs - the bazaar, the harbour, the station platform. */
+
+/* ---------- farm ---------- */
+defProp('bale',(b,x,z,s,ry)=>{
+  const {P}=FX(b,x,z,ry), S=s;
+  P(0,0.32*S,0,0.92*S,0.64*S,0.62*S,'#e0b23e');
+  P(0,0.64*S,0,0.94*S,0.06*S,0.64*S,'#efc95c');
+  P(0,0.30*S,0,0.94*S,0.05*S,0.63*S,'#c99a2c');
+  P(0,0.10*S,0,0.94*S,0.05*S,0.63*S,'#c99a2c');
+},0.96,0.66,0.70);
+
+defProp('coop',(b,x,z,s,ry)=>{                       /* قفص فراخ */
+  const {P,R}=FX(b,x,z,ry), S=s;
+  P(0,0.40*S,0,0.94*S,0.80*S,0.86*S,'#a85f38');
+  P(0,0.82*S,0,1.00*S,0.10*S,0.92*S,'#bd7048');
+  P(0,0.90*S,0,0.62*S,0.12*S,0.60*S,'#c98055');      /* roof ridge */
+  for(let i=-1;i<=1;i++) P(i*0.24*S,0.44*S,-0.44*S,0.10*S,0.62*S,0.05*S,'#e8d8b6');
+  P(0,0.16*S,-0.56*S,0.46*S,0.06*S,0.34*S,'#c98055'); /* ramp */
+  R(0,0.60*S,-0.44*S,0.07*S,0.10*S,8,'#e8d8b6');
+},1.00,0.94,0.96);
+
+defProp('trough',(b,x,z,s,ry)=>{                     /* مدوّد */
+  const {P}=FX(b,x,z,ry), S=s;
+  P(0,0.20*S,0,1.00*S,0.40*S,0.44*S,'#9aa3a8');
+  P(0,0.34*S,0,0.92*S,0.10*S,0.34*S,'#b8c0c4');
+  P(0,0.40*S,0,0.86*S,0.04*S,0.28*S,'#6f7a80');
+},1.02,0.46,0.42);
+
+defProp('churn',(b,x,z,s,ry)=>{                      /* حلّاب */
+  const {R}=FX(b,x,z,ry), S=s;
+  R(0,0,0,0.22*S,0.62*S,14,'#cfd6da');
+  R(0,0.60*S,0,0.24*S,0.07*S,14,'#e2e8eb');
+  R(0,0.40*S,0,0.23*S,0.05*S,14,'#b2babe');
+},0.46,0.46,0.68);
+
+/* ---------- harbour ---------- */
+defProp('netroll',(b,x,z,s,ry)=>{                    /* لفة شبك */
+  const {R}=FX(b,x,z,ry), S=s;
+  R(0,0,0,0.30*S,0.74*S,12,'#2e6f6a');
+  R(0,0.72*S,0,0.31*S,0.06*S,12,'#3d847e');
+  R(0,0.34*S,0,0.31*S,0.05*S,12,'#255c58');
+},0.62,0.62,0.80);
+
+defProp('buoy',(b,x,z,s,ry)=>{                       /* عوّامة */
+  const {R}=FX(b,x,z,ry), S=s;
+  R(0,0,0,0.26*S,0.20*S,12,'#c0392b');
+  R(0,0.16*S,0,0.30*S,0.26*S,12,'#d64534');
+  R(0,0.38*S,0,0.24*S,0.16*S,12,'#f2ece0');
+  R(0,0.50*S,0,0.14*S,0.12*S,10,'#c0392b');
+},0.60,0.60,0.62);
+
+defProp('boat',(b,x,z,s,ry)=>{                       /* مركب صغير */
+  const {P}=FX(b,x,z,ry), S=s;
+  P(0,0.34*S,0,1.00*S,0.50*S,2.60*S,'#3f7fa8');
+  P(0,0.58*S,0,0.90*S,0.10*S,2.40*S,'#5b9cc4');
+  P(0,0.20*S,0,0.92*S,0.16*S,2.40*S,'#2c5f80');
+  P(0,0.80*S,-0.20*S,0.70*S,0.36*S,0.90*S,'#e8dcc0');
+},1.04,2.64,0.70);
+
+/* ---------- station ---------- */
+defProp('trolley',(b,x,z,s,ry)=>{                    /* عربية شنط */
+  const {P,R}=FX(b,x,z,ry), S=s;
+  P(0,0.30*S,0,0.72*S,0.06*S,0.48*S,'#8a939b');
+  P(0,0.62*S,-0.22*S,0.72*S,0.58*S,0.05*S,'#9aa3ab');
+  P(0,0.90*S,-0.22*S,0.76*S,0.05*S,0.07*S,'#6f7a80');
+  R(-0.28*S,0,0.16*S,0.09*S,0.10*S,10,'#2f353b');
+  R(0.28*S,0,0.16*S,0.09*S,0.10*S,10,'#2f353b');
+},0.76,0.52,0.94);
+
+defProp('suitcase',(b,x,z,s,ry)=>{                   /* شنطة سفر */
+  const {P}=FX(b,x,z,ry), S=s;
+  P(0,0.26*S,0,0.66*S,0.50*S,0.30*S,'#b5503f');
+  P(0,0.50*S,0,0.68*S,0.04*S,0.32*S,'#c9634f');
+  P(0,0.52*S,0,0.18*S,0.10*S,0.06*S,'#8d3a2c');
+  P(0,0.30*S,0,0.70*S,0.06*S,0.31*S,'#8d3a2c');
+},0.68,0.32,0.56);
+
+defProp('cone',(b,x,z,s,ry)=>{                       /* طبق مخروط */
+  const {P,R}=FX(b,x,z,ry), S=s;
+  P(0,0.03*S,0,0.40*S,0.06*S,0.40*S,'#d9622b');
+  R(0,0.06*S,0,0.17*S,0.46*S,10,'#e8783a');
+  R(0,0.30*S,0,0.10*S,0.08*S,10,'#f4ece0');
+},0.42,0.42,0.52);
+
+/* ---------- funfair ---------- */
+defProp('balloon',(b,x,z,s,ry)=>{                    /* بلالين */
+  const {P,R}=FX(b,x,z,ry), S=s;
+  R(0,0,0,0.03*S,1.30*S,8,'#b9a179');
+  R(0,1.28*S,0,0.15*S,0.30*S,12,'#e2739b');
+  R(0.18*S,1.10*S,0.06*S,0.14*S,0.28*S,12,'#35a0a8');
+  R(-0.17*S,1.16*S,-0.05*S,0.14*S,0.28*S,12,'#e8b93f');
+},0.44,0.34,1.58);
+
+defProp('stall',(b,x,z,s,ry)=>{                      /* بسطة ١ */
+  const {P}=FX(b,x,z,ry), S=s;
+  P(0,0.42*S,0,1.70*S,0.84*S,0.80*S,'#c9522f');
+  P(0,0.88*S,0,1.80*S,0.10*S,0.92*S,'#e8dcc0');
+  P(0,1.02*S,0,1.86*S,0.20*S,0.96*S,'#e2739b');
+  P(-0.55*S,1.16*S,0,0.30*S,0.14*S,0.98*S,'#f2ece0');
+  P(0.55*S,1.16*S,0,0.30*S,0.14*S,0.98*S,'#f2ece0');
+  P(0,0.60*S,-0.44*S,1.60*S,0.30*S,0.06*S,'#a8431f');
+},1.86,0.98,1.24);
+
+defProp('stall2',(b,x,z,s,ry)=>{                     /* بسطة ٢ - لون تاني */
+  const {P}=FX(b,x,z,ry), S=s;
+  P(0,0.42*S,0,1.70*S,0.84*S,0.80*S,'#2f8f96');
+  P(0,0.88*S,0,1.80*S,0.10*S,0.92*S,'#e8dcc0');
+  P(0,1.02*S,0,1.86*S,0.20*S,0.96*S,'#e8b93f');
+  P(-0.55*S,1.16*S,0,0.30*S,0.14*S,0.98*S,'#f2ece0');
+  P(0.55*S,1.16*S,0,0.30*S,0.14*S,0.98*S,'#f2ece0');
+  P(0,0.60*S,-0.44*S,1.60*S,0.30*S,0.06*S,'#25717a');
+},1.86,0.98,1.24);
+
+/* ---------- camp ---------- */
+defProp('campfire',(b,x,z,s,ry)=>{                   /* نار */
+  const {P,R}=FX(b,x,z,ry), S=s;
+  for(let i=0;i<6;i++){
+    const a=i/6*Math.PI*2;
+    R(Math.cos(a)*0.42*S,0,Math.sin(a)*0.42*S,0.10*S,0.14*S,8,'#9aa3a8');
+  }
+  P(0,0.10*S,0,0.62*S,0.10*S,0.14*S,'#8a5a33',0.5);
+  P(0,0.16*S,0,0.56*S,0.10*S,0.14*S,'#a06b3e',-0.5);
+  P(0,0.30*S,0,0.24*S,0.22*S,0.24*S,'#e8783a');
+},0.98,0.98,0.46);
+
+defProp('logseat',(b,x,z,s,ry)=>{                    /* قعدة خشب */
+  const {P,R}=FX(b,x,z,ry), S=s;
+  R(0,0,0,0.23*S,0.44*S,12,'#8a5a33');
+  R(0,0.42*S,0,0.24*S,0.06*S,12,'#c99a63');
+},0.50,0.50,0.48);
+
+defProp('coolbox',(b,x,z,s,ry)=>{                    /* ترمس */
+  const {P}=FX(b,x,z,ry), S=s;
+  P(0,0.22*S,0,0.62*S,0.44*S,0.42*S,'#3f8fb5');
+  P(0,0.46*S,0,0.64*S,0.06*S,0.44*S,'#e8dcc0');
+  P(0,0.54*S,0,0.20*S,0.06*S,0.06*S,'#2c6f90');
+},0.64,0.44,0.58);
+
+/* ---------- bazaar ---------- */
+defProp('spicepot',(b,x,z,s,ry)=>{                   /* شيكارة توابل */
+  const {P,R}=FX(b,x,z,ry), S=s;
+  R(0,0,0,0.30*S,0.56*S,12,'#c9a86a');
+  R(0,0.54*S,0,0.31*S,0.06*S,12,'#e0c48f');
+  P(0,0.60*S,0,0.44*S,0.12*S,0.44*S,'#c0392b');
+  P(0,0.70*S,0,0.22*S,0.06*S,0.22*S,'#e8b93f');
+},0.62,0.62,0.74);
+
+defProp('crateB',(b,x,z,s,ry)=>{                     /* صندوق تاني */
+  const {P}=FX(b,x,z,ry), S=s;
+  P(0,0.30*S,0,0.70*S,0.58*S,0.62*S,'#4f7f6a');
+  P(0,0.60*S,0,0.74*S,0.06*S,0.66*S,'#619a80');
+  P(0,0.34*S,0,0.72*S,0.08*S,0.64*S,'#3f6857');
+},0.74,0.66,0.66);
+
+/* ---------- the vocabulary table, replacing the shared one ---------- */
+(function(){
+  const V={
+    stadium:{crate:'kitbox', ball:'ball', bench:'benchteam', bin:'bin', barrel:'cone',
+             stool:'cone', plant:'planter'},
+    school: {crate:'locker', bench:'desk', stool:'chair', bin:'bin', sack:'bookshelf',
+             ball:'ball', plant:'planter', jar:null, vase:null},
+    court:  {crate:'ballcrate', ball:'ball', bin:'bin', stool:'bench', bench:'bench'},
+    bazaar: {crate:'crate', sack:'spicepot', barrel:'barrel', jar:'jar', bin:'bin',
+             vase:'vase', plant:'planter', rugroll:'rugroll', stool:'crate'},
+    farm:   {hay:'bale', crate:'coop', sack:'trough', barrel:'churn', jar:'churn'},
+    station:{bench:'bench', crate:'suitcase', sack:'trolley', bin:'bin', barrel:'crate'},
+    funfair:{bench:'bench', crate:'stall', barrel:'stall2', bin:'bin', ball:'balloon',
+             plant:'planter'},
+    harbour:{crate:'crate', barrel:'buoy', sack:'netroll', box:'crateB', jar:'netroll',
+             bench:'boat', vase:'buoy', plant:'netroll'},
+    camp:   {crate:'logseat', barrel:'campfire', hay:'bale', sack:'woodpile', bin:'coolbox',
+             jar:'coolbox'},
+    house:  {}
+  };
+  for(const k in V) DRESS[k]=V[k];
+})();
+
+/* ---------- a thin map gets dressed, never crammed ----------
+   the station and the funfair had seven pieces across a whole platform. instead of authoring
+   coordinates that would collide, each place lists what it wants more of and the pieces are
+   tried around the ones already standing; propFits drops anything that would touch a wall, a
+   doorway, the spawn or another piece. a fixed seed keeps the result identical on every load. */
+function dressExtra(id){
+  const ADD={
+    stadium:[['cone',6],['benchteam',2],['kitbox',2],['ball',2]],
+    station:[['suitcase',4],['trolley',2],['bench',2],['crate',2]],
+    funfair:[['balloon',3],['bench',2],['planter',2],['stall2',1]],
+    camp:  [['logseat',3],['coolbox',2],['woodpile',2]],
+    school:[['desk',2],['chair',2],['bookshelf',1]],
+    court: [['bench',2],['cone',2]],
+    harbour:[['crateB',3],['netroll',2],['buoy',1]],
+    farm:  [['coop',1],['trough',2],['bale',2]],
+    bazaar:[['crate',2],['spicepot',2],['rugroll',1]],
+    house: []
+  };
+  const list=ADD[id]; if(!list) return 0;
+  const base=OBJECTS.slice(); if(!base.length) return 0;
+  let seed=97; const rnd=()=>{ seed=(seed*1103515245+12345)&0x7fffffff; return seed/0x7fffffff; };
+  let added=0;
+  for(let li=0;li<list.length;li++){
+    const type=list[li][0], want=list[li][1];
+    let n=0, tries=0;
+    while(n<want && tries<140){
+      tries++;
+      const a=base[Math.floor(rnd()*base.length)];
+      const ang=rnd()*Math.PI*2, r=0.95+rnd()*1.25;
+      const x=a.x+Math.cos(ang)*r, z=a.z+Math.sin(ang)*r;
+      if(typeof propFits==='function' && !propFits(type,x,z,1,rnd()*Math.PI,DRESS_SPAWN||null)) continue;
+      putProp(type,x,z,1,rnd()*Math.PI);
+      n++; added++;
+    }
+  }
+  return added;
+}
+
+/* ---------- the ball ----------
+   it was a white ellipsoid with three dark red boxes stuck through it, so at phone size it read
+   as a broken rock: flat underneath, grey, with red holes. now it is a full orange sphere resting
+   on the ground with three thin dark bands around it, which is what a ball looks like from far. */
+defProp('ball',(b,x,z,s,ry)=>{
+  const S=s, r=0.34*S, cy=r+0.01*S, N=9;
+  /* stacked slices whose radius follows a circle: the silhouette is a sphere whatever the
+     renderer does with an ellipsoid, and the equator slice is the dark seam */
+  for(let i=0;i<N;i++){
+    const vm=-1+2*(i+0.5)/N;
+    const rr=r*Math.sqrt(Math.max(0,1-vm*vm));
+    const h=(2*r)/N*1.04;
+    if(rr<0.015) continue;
+    const dark=(i===4);
+    b.prism(x,cy+vm*r-h/2,z,rr,h,16,HC(dark?'#33333a':'#e8823a'),ry||0);
+  }
+},0.68,0.68,0.70);
 /* ---------------- the world ----------------
    one house, built on a real plan: a cross of corridors, eight rooms opening onto it,
    a front door, windows in the outside walls, and furniture set against the walls so the
@@ -1708,7 +2190,7 @@ const B=new Builder();
 let SKY=[0.90,0.88,0.83];
 let BASE={x:0,z:-9.4};
 
-function solid(x,z,w,d,h){ SOLIDS.push({x0:x-w/2,x1:x+w/2,z0:z-d/2,z1:z+d/2,h:h});
+function solid(x,z,w,d,h){ const o={x0:x-w/2,x1:x+w/2,z0:z-d/2,z1:z+d/2,h:h}; SOLIDS.push(o); return o;
   if(h>=2.0) OCCL.push({x0:x-w/2,x1:x+w/2,y0:0,y1:h,z0:z-d/2,z1:z+d/2}); }
 function C_(h){ const n=parseInt(h.slice(1),16); return [((n>>16)&255)/255,((n>>8)&255)/255,(n&255)/255]; }
 function mulc(c,k){ return [Math.min(1,c[0]*k),Math.min(1,c[1]*k),Math.min(1,c[2]*k)]; }
@@ -2114,11 +2596,23 @@ function restoreWorld(id){
 }
 /* a prop placed straight into the world, with no room grid around it */
 function putProp(type,x,z,s,ry,y){
+  /* while a map is being built its own kit decides what this piece becomes; a piece that cannot
+     be placed without touching a wall, another prop or the spawn is dropped, never forced */
+  if(typeof DRESS_ON!=='undefined' && DRESS_ON && Object.prototype.hasOwnProperty.call(DRESS_ON,type)){
+    const t=DRESS_ON[type];
+    if(!t) return;
+    if(typeof propFits==='function' && !propFits(t,x,z,s||1,ry||0,DRESS_SPAWN||null)){
+      if(typeof DRESS_LOG!=='undefined') DRESS_LOG.push(t+'@'+x+','+z);
+      return;
+    }
+    type=t;
+  }
   const p=PROP[type]; if(!p) return;
   s=s||1; ry=ry||0; y=y||0;
   PROPMESH.push({t:type,x:x,z:z,ry:ry,y:y,s:s});
-  if(y<0.05 && type!=='win' && type!=='frame' && type!=='mirror') solid(x,z,p.w*s,p.d*s,p.h*s);
-  OBJECTS.push({x:x,z:z,type:type,s:s,ry:ry,y:y});
+  let so=null;
+  if(y<0.05 && type!=='win' && type!=='frame' && type!=='mirror') so=solid(x,z,p.w*s,p.d*s,p.h*s);
+  OBJECTS.push({x:x,z:z,type:type,s:s,ry:ry,y:y,_sol:so});
 }
 /* a plain block: scenery, not a hiding place */
 function block(x,y,z,w,h,d,col,ry){
@@ -2894,7 +3388,10 @@ function buildCamp(){
   BASE={x:10.4,z:-2.0};
 }
 
-/* the house is built at load; capture it before anything else touches the builder */
+/* the house is built at load; capture it before anything else touches the builder.
+   the apartment predates the placement rule, so anything crowding a door, overlapping another
+   piece or sitting on the spawn is pruned once here, before the snapshot is taken. */
+if(typeof pruneProps==='function') pruneProps();
 snapWorld('house');
 
 const MAPS=[
@@ -2915,7 +3412,15 @@ function setMap(id){
   /* every place has its own way in: he starts on a clear path facing the middle of the map */
   if(m.spawn && typeof START!=='undefined'){ START.x=m.spawn[0]; START.z=m.spawn[1]; }
   if(m.id===CURMAP && MAPDATA[m.id]) return m.id;
-  if(!MAPDATA[m.id]){ m.build(); snapWorld(m.id); }
+  if(!MAPDATA[m.id]){
+    DRESS_ON=(typeof DRESS!=='undefined'&&DRESS[m.id])?DRESS[m.id]:null;
+    DRESS_SPAWN=m.spawn||null; if(typeof DRESS_LOG!=='undefined') DRESS_LOG=[];
+    m.build();
+    DRESS_ON=null;
+    if(typeof dressExtra==='function'){ var _ex=dressExtra(m.id); if(typeof DRESS_LOG!=='undefined') DRESS_LOG.push('extra:'+_ex); }
+    if(typeof pruneProps==='function'){ DRESS_LOG.push('pruned:'+pruneProps()); pruneProps(); }
+    snapWorld(m.id);
+  }
   restoreWorld(m.id);
   CURMAP=m.id;
   return m.id;
@@ -2971,37 +3476,54 @@ const DISC=(function(){
   const b=new Builder(); b.prism(0,0,0,1,0.001,12,[1,1,1]); return b.build();
 })();
 
-/* ---------------- layout (landscape from a portrait hold) ---------------- */
-let GW=0,GH=0,ROT=false,ROT_DIR=1,DPR=1;
+/* ---------------- layout: one landscape box, turned by the game itself ----------------
+   the design is a fixed 740x360 field. his phone never rotates, so the game rotates for it: on
+   an upright screen the whole box is turned 90 degrees and scaled so it fills the phone edge to
+   edge, and he holds the phone sideways to play. on a screen that is already wide it is only
+   scaled. one factor for the whole box, so nothing can leave the screen and every button keeps
+   its size relative to the others. */
+const DW=740, DH=360;
+let GW=DW,GH=DH,ROT=false,ROT_DIR=1,DPR=1;
+const LAY={k:1,ox:0,oy:0};
 const gameEl=document.getElementById('game');
 function layout(){
   const vw=window.innerWidth, vh=window.innerHeight;
-  /* no more rotating a portrait hold: the game takes the real viewport, and the menus have a
-     portrait layout of their own. the round asks for landscape with an overlay instead. */
-  ROT = false;
-  GW = vw;
-  GH = vh;
-  gameEl.style.width=GW+'px'; gameEl.style.height=GH+'px';
+  const upright = vh > vw + 8;
+  ROT = upright;
+  GW = DW; GH = DH;
+  let k, tf;
   if(ROT){
-    gameEl.style.transform = ROT_DIR>0
-      ? 'translateX('+vw+'px) rotate(90deg)'
-      : 'translateY('+vh+'px) rotate(-90deg)';
+    /* turned: the box's 360 side lies along the screen's width and its 740 side down the screen */
+    k = Math.max(0.2, Math.min(vw/DH, vh/DW));
+    LAY.k = k; LAY.ox = vw; LAY.oy = 0;
+    tf='translate('+vw+'px,0px) rotate(90deg) scale('+k+')';
   }else{
-    gameEl.style.transform='none';
+    k = Math.max(0.2, Math.min(vw/DW, vh/DH));
+    LAY.k = k;
+    LAY.ox = Math.round((vw - DW*k)/2); LAY.oy = Math.round((vh - DH*k)/2);
+    tf='translate('+LAY.ox+'px,'+LAY.oy+'px) scale('+k+')';
   }
+  gameEl.style.width=DW+'px'; gameEl.style.height=DH+'px';
   gameEl.style.left='0px'; gameEl.style.top='0px';
+  gameEl.style.transformOrigin='0 0';
+  gameEl.style.transform=tf;
+  window.__hudKX=k; window.__hudKY=k;
+  window.__rotPause=false;
+  const ro=document.getElementById('rotOv');
+  if(ro) ro.classList.remove('on');
   DPR = Math.min(window.devicePixelRatio||1, 2);
+  let scale = k*DPR;
   const maxPix=1.05e6;
-  let scale=DPR;
-  if(GW*GH*scale*scale>maxPix) scale=Math.sqrt(maxPix/(GW*GH));
-  cv.width=Math.max(2,Math.round(GW*scale));
-  cv.height=Math.max(2,Math.round(GH*scale));
+  if(DW*DH*scale*scale>maxPix) scale=Math.sqrt(maxPix/(DW*DH));
+  cv.width=Math.max(2,Math.round(DW*scale));
+  cv.height=Math.max(2,Math.round(DH*scale));
   gl.viewport(0,0,cv.width,cv.height);
 }
+/* a screen point in design units. when the box is turned, x runs up the screen and y runs back
+   across it, so the two swap and one of them flips. */
 function toGame(cx,cy){
-  if(!ROT) return {x:cx,y:cy};
-  if(ROT_DIR>0) return {x:cy, y:window.innerWidth-cx};
-  return {x:window.innerHeight-cy, y:cx};
+  if(!ROT) return {x:(cx-LAY.ox)/LAY.k, y:(cy-LAY.oy)/LAY.k};
+  return {x:cy/LAY.k, y:(window.innerWidth-cx)/LAY.k};
 }
 
 /* ---------------- input ---------------- */
@@ -3012,12 +3534,8 @@ const bRun=document.getElementById('bRun'), bCrouch=document.getElementById('bCr
       bJump=document.getElementById('bJump');
 let stickId=null, dragId=null, dragPrev=null;
 
-/* the hud lives in a fixed 800x360 design box that is scaled onto the viewport, so pointer
-   coordinates have to come back into design units before they are compared to the stick. */
-function hudMap(cx,cy){
-  const kx=window.__hudKX||1, ky=window.__hudKY||1;
-  return {x:400+(cx-window.innerWidth/2)/kx, y:180+(cy-window.innerHeight/2)/ky};
-}
+/* the hud sits inside the same 740x360 box, so a pointer comes back the same way */
+function hudMap(cx,cy){ return toGame(cx,cy); }
 function stickCenter(){ return {x:20+56, y:360-18-56}; }
 function setStick(dx,dy){
   const R=46, l=Math.hypot(dx,dy);
@@ -3270,35 +3788,52 @@ function seeStrength(px,pz,detect,crouch){
 }
 /* ---------------- disguise ---------------- */
 /* the hider can take the shape of a prop that is standing next to him */
-const PROP_AR={crate:'صندوق',barrel:'برميل',hay:'قش',jar:'زير',vase:'مزهرية',plant:'نبتة',lamp:'أباجورة',
+/* every name here is what the player reads on the transform button: plain Egyptian words, no
+   brackets and no code. pieces that cannot be copied (frames, mirrors, rugs) are not in the table
+   at all and are skipped by pickTarget. */
+const PROP_AR={crate:'صندوق',barrel:'برميل',hay:'بالة قش',jar:'زير',vase:'مزهرية',plant:'نبتة',lamp:'أباجورة',
+  locker:'دولاب مدرسي',desk:'ديسك',suitcase:'شنطة سفر',kiosk:'كشك',planter:'أصيص',kitbox:'صندوق معدات',
+  ballcrate:'صندوق كور',laundry:'سلة غسيل',stall:'بسطة',trough:'حوض',vegbasket:'سلة خضار',
+  woodpile:'حطب',benchteam:'دكة بدلاء',cafetable:'طرابيزة',
   ball:'كورة',cushions:'وسادة',bin:'سلة',stool:'كرسي صغير',clock:'ساعة',rugroll:'سجادة',sack:'شيكارة',
   box:'كرتونة',chair:'كرسي',sofa:'كنبة',coffee:'طرابيزة',tvunit:'تليفزيون',bookshelf:'رف كتب',fridge:'تلاجة',
   counter:'كاونتر',table:'طرابيزة',desk:'مكتب',bed:'سرير',wardrobe:'دولاب',night:'كومودينو',toilet:'تواليت',
-  sink:'حوض',tub:'بانيو',shower:'دش',console:'كونسول',sideboard:'بوفيه',shoerack:'رف جزمة'};
+  sink:'حوض',tub:'بانيو',shower:'دش',console:'كونسول',sideboard:'بوفيه',shoerack:'رف جزمة',
+  bale:'بالة قش',coop:'قفص فراخ',trough:'مدوّد',churn:'حلّاب',netroll:'لفة شبك',buoy:'عوّامة',
+  boat:'مركب',trolley:'عربية شنط',cone:'طبق',balloon:'بلالين',stall2:'بسطة',campfire:'نار',
+  logseat:'قعدة خشب',coolbox:'ترمس',spicepot:'شيكارة توابل',
+  armchair:'فوتيه',bench:'دكة',stove:'بوتاجاز',shelf:'رف',books:'كتب',book:'كتاب'};
+
 function propName(t){ return PROP_AR[t]||'حاجة'; }
 function nearestProp(){
   let best=null, bd=4.2;
   for(const o of OBJECTS){
     if(o.spent) continue;
+    if(typeof NO_DIS!=='undefined' && NO_DIS[o.type]) continue;   /* scenery is not a hiding place */
     const d=Math.hypot(o.x-player.x,o.z-player.z);
     if(d<bd){ bd=d; best=o; }
   }
   return best;
 }
-/* what the transform button will copy: the nearest prop within 2 m that he is facing (dot > 0.3) */
+/* what the transform button copies: the piece he is looking at, in the middle of the screen.
+   the old version fell back to "nearest within 1.2 m", so a barrel behind his shoulder could be
+   named while a chair stood in front of him. now the view direction decides, and nothing outside
+   a 56-degree cone in front of the camera can ever be picked. */
 function pickTarget(){
-  let best=null, bs=-1e9, near=null, nd=1.2;
+  const fx=-Math.sin(input.camYaw), fz=-Math.cos(input.camYaw);
+  let best=null, bs=-1e9;
   for(const o of OBJECTS){
     if(o.spent) continue;
+    if(typeof NO_DIS!=='undefined' && NO_DIS[o.type]) continue;
     const dx=o.x-player.x, dz=o.z-player.z, d=Math.hypot(dx,dz);
-    if(d<nd){ nd=d; near=o; }
-    if(d>2.0) continue;
-    const dot=(d>0.01? (dx/d)*Math.sin(player.rotY)+(dz/d)*Math.cos(player.rotY) : 1);
-    if(dot<0.3) continue;
-    const score=dot*1.6-d*0.5;
+    if(d>3.0) continue;
+    let dot=1;
+    if(d>0.35) dot=(dx/d)*fx+(dz/d)*fz;
+    if(dot<0.55) continue;
+    const score=dot*2.2-d*0.30;
     if(score>bs){ bs=score; best=o; }
   }
-  return best||near;      // facing wins; right next to it still counts
+  return best;
 }
 /* keep the same target while it is still in reach, so the highlight and the label do not flicker */
 function refreshTarget(){
@@ -4663,7 +5198,7 @@ function frame(now){
      whole game stopped for good - no drawing, no input, no second match. now the error is
      remembered and shown once, and the next frame still comes. */
   try{
-    if(!(paused&&paused.classList.contains('on'))) update(dt);
+    if(!window.__rotPause && !(paused&&paused.classList.contains('on'))) update(dt);
     render(dt);
   }catch(e){
     window.__frameErr=((e&&e.message)||String(e))+' | '+String((e&&e.stack)||'').split('\n').slice(1,3).join(' ~ ');
@@ -4784,34 +5319,52 @@ requestAnimationFrame(frame);
 (function(){
   var ov=document.getElementById('rotOv');
   if(!ov) return;
-  var sel=document.getElementById('select'), hud=document.getElementById('roundHud'), net=document.getElementById('net');
   function check(){
-    var portrait = window.innerHeight > window.innerWidth + 8;
-    var inRound = hud && hud.classList.contains('on');
-    /* the round needs the landscape field; the menu and the online panel work upright */
-    ov.classList.toggle('on', !!(portrait && inRound));
+    /* layout() owns the decision; this only re-runs it when the phone turns */
+    if(typeof layout==='function') layout();
   }
   window.addEventListener('resize', check);
-  window.addEventListener('orientationchange', function(){ setTimeout(check,120); });
-  document.addEventListener('DOMContentLoaded', check);
-  setInterval(check, 500);
+  window.addEventListener('orientationchange', function(){ setTimeout(check,140); });
   check();
 })();
 
-/* the hud is a fixed 800x360 design box scaled onto the viewport: one factor, nothing can
-   leave the screen and every button keeps its tuned size relative to the others. */
+/* android only locks an orientation from a real gesture, and only in fullscreen; every step is
+   guarded so an iphone that refuses all of it just keeps the rotate screen */
+(function(){
+  var done=false;
+  function lockOnce(){
+    if(done) return; done=true;
+    try{
+      var el=document.documentElement;
+      var req=el.requestFullscreen||el.webkitRequestFullscreen;
+      if(!req) return;
+      var pr=req.call(el);
+      var go=function(){
+        try{
+          if(screen.orientation&&screen.orientation.lock) {
+            var p=screen.orientation.lock('landscape');
+            if(p&&p.catch) p.catch(function(){});
+          }
+        }catch(_){}
+      };
+      if(pr&&pr.then) pr.then(go).catch(function(){}); else go();
+    }catch(_){}
+  }
+  window.addEventListener('pointerdown', lockOnce, {once:true, capture:true});
+  window.addEventListener('touchstart', lockOnce, {once:true, capture:true});
+})();
+
+/* the hud lives inside the same 740x360 box as the canvas, so it is never scaled on its own:
+   one factor for the whole screen means no button can drift away from its tuned spot. */
 (function(){
   var hud=document.getElementById('roundHud');
   if(!hud) return;
   function fit(){
-    var vw=window.innerWidth, vh=window.innerHeight;
-    var kx=vw/800, ky=vh/360;
-    window.__hudKX=kx; window.__hudKY=ky;
-    hud.style.width='800px'; hud.style.height='360px';
-    hud.style.left='50%'; hud.style.top='50%'; hud.style.right='auto'; hud.style.bottom='auto';
-    hud.style.margin='-180px 0 0 -400px';
-    hud.style.transformOrigin='center center';
-    hud.style.transform='scale('+kx+','+ky+')';
+    hud.style.width='740px'; hud.style.height='360px';
+    hud.style.left='0'; hud.style.top='0'; hud.style.right='auto'; hud.style.bottom='auto';
+    hud.style.margin='0';
+    hud.style.transformOrigin='0 0';
+    hud.style.transform='none';
   }
   window.addEventListener('resize', fit);
   window.addEventListener('orientationchange', function(){ setTimeout(fit,120); });
