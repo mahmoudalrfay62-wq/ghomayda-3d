@@ -822,28 +822,44 @@ Builder.prototype.box=function(cx,cy,cz,sx,sy,sz,col,ry){
   this.quad(v[5],v[4],v[1],v[0],sh(0.72));  // -y
 };
 Builder.prototype.prism=function(cx,cy,cz,r,h,sides,col,ry){
-  ry=ry||0; const base=this.v;
+  /* A cylinder used to be drawn with single-sided walls and a cap only on top, so from almost
+     any angle its near half disappeared and the inside of the far wall showed through: every
+     barrel, bin, pot and vase read as a hollow lampshade. The piece is now closed on all sides -
+     walls and both caps are emitted twice, once facing out and once facing in, with the inner
+     copy darkened. Whichever way the triangles end up wound, the silhouette is solid. */
+  ry=ry||0;
   const ring=[];
   for(let k=0;k<sides;k++){
     const a=ry+k/sides*TAU;
     ring.push([cx+Math.cos(a)*r, cz+Math.sin(a)*r]);
   }
   const y0=cy, y1=cy+h;
+  const sh=(k,base)=>[col[0]*base*(0.86+0.14*Math.cos(k/sides*TAU)),
+                      col[1]*base*(0.86+0.14*Math.cos(k/sides*TAU)),
+                      col[2]*base*(0.86+0.14*Math.cos(k/sides*TAU))];
   for(let k=0;k<sides;k++){
-    const p0=ring[k],p1=ring[(k+1)%sides];
-    const kk=0.82+0.18*Math.cos(k/sides*TAU);
-    this.quad([p0[0],y0,p0[1]],[p1[0],y0,p1[1]],[p1[0],y1,p1[1]],[p0[0],y1,p0[1]],[col[0]*kk,col[1]*kk,col[2]*kk]);
+    const p0=ring[k], p1=ring[(k+1)%sides];
+    const a=[p0[0],y0,p0[1]], b=[p1[0],y0,p1[1]], c=[p1[0],y1,p1[1]], d=[p0[0],y1,p0[1]];
+    this.quad(a,b,c,d,sh(k,1));          /* outside */
+    this.quad(d,c,b,a,sh(k,0.62));       /* inside, in shadow */
   }
-  // top
-  for(let k=1;k<sides-1;k++){
-    const p0=ring[0],p1=ring[k],p2=ring[k+1];
-    const b=this.v;
-    this.p.push(p0[0],y1,p0[1], p2[0],y1,p2[1], p1[0],y1,p1[1]);
-    for(let t=0;t<3;t++){this.n.push(0,1,0);this.c.push(col[0]*1.05,col[1]*1.05,col[2]*1.05);}
-    this.v+=3;
-    this.i.push(b,b+1,b+2);
-  }
+  const cap=(y,up,base)=>{
+    const nrm=up?[0,1,0]:[0,-1,0];
+    const cc=[col[0]*base,col[1]*base,col[2]*base];
+    for(let k=1;k<sides-1;k++){
+      const p0=ring[0],p1=ring[k],p2=ring[k+1];
+      const A=[p0[0],y,p0[1]],B=[p1[0],y,p1[1]],C=[p2[0],y,p2[1]];
+      for(const tri of (up?[[A,C,B],[A,B,C]]:[[A,B,C],[A,C,B]])){
+        const bb=this.v;
+        for(const q of tri){ this.p.push(q[0],q[1],q[2]); this.n.push(nrm[0],nrm[1],nrm[2]); this.c.push(cc[0],cc[1],cc[2]); this.v++; }
+        this.i.push(bb,bb+1,bb+2);
+      }
+    }
+  };
+  cap(y1,true,1.05);
+  cap(y0,false,0.80);
 };
+
 Builder.prototype.tube=function(x0,y0,z0,x1,y1,z1,r0,r1,seg,col){
   let dx=x1-x0,dy=y1-y0,dz=z1-z0; const L=Math.hypot(dx,dy,dz)||1; dx/=L;dy/=L;dz/=L;
   let ux=0,uy=1,uz=0; if(Math.abs(dy)>0.9){ux=1;uy=0;uz=0;}
@@ -1576,13 +1592,6 @@ defProp('crate',(b,x,z,s,ry)=>{
   P(0,0.685*S,0,0.74*S,0.05*S,0.66*S,FC.woodL);
 },0.74,0.66,0.72);
 
-defProp('barrel',(b,x,z,s,ry)=>{
-  const {P,R}=FX(b,x,z,ry), S=s;
-  R(0,0,0,0.31*S,0.80*S,14,FC.wood2);
-  R(0,0.26*S,0,0.335*S,0.08*S,14,FC.iron);
-  R(0,0.56*S,0,0.325*S,0.08*S,14,FC.iron);
-  R(0,0.78*S,0,0.29*S,0.06*S,14,FC.woodD);
-},0.68,0.68,0.86);
 
 defProp('hay',(b,x,z,s,ry)=>{
   const {P,R}=FX(b,x,z,ry), S=s;
@@ -1591,12 +1600,6 @@ defProp('hay',(b,x,z,s,ry)=>{
   for(const y of [0.24,0.48]) P(0,y*S,0,0.86*S,0.03*S,0.86*S,'#b99c55');
 },0.86,0.86,0.88);
 
-defProp('sack',(b,x,z,s,ry)=>{
-  const {P,R}=FX(b,x,z,ry), S=s;
-  R(0,0,0,0.26*S,0.44*S,9,'#c2b08c');
-  R(0,0.40*S,0,0.17*S,0.18*S,9,'#b3a181');
-  P(0,0.60*S,0,0.20*S,0.05*S,0.20*S,'#8d7f63');
-},0.56,0.56,0.64);
 
 defProp('box',(b,x,z,s,ry)=>{
   const {P}=FX(b,x,z,ry), S=s;
@@ -1605,19 +1608,7 @@ defProp('box',(b,x,z,s,ry)=>{
   P(0,0.60*S,0,0.56*S,0.03*S,0.48*S,'#d8b78c');
 },0.62,0.54,0.64);
 
-defProp('jar',(b,x,z,s,ry)=>{
-  const {P,R}=FX(b,x,z,ry), S=s;
-  R(0,0,0,0.22*S,0.10*S,12,'#a9784b');
-  R(0,0.08*S,0,0.24*S,0.50*S,12,'#c99a63');
-  R(0,0.56*S,0,0.14*S,0.12*S,12,'#a9784b');
-},0.50,0.50,0.70);
 
-defProp('bin',(b,x,z,s,ry)=>{
-  const {P,R}=FX(b,x,z,ry), S=s;
-  R(0,0,0,0.23*S,0.60*S,12,'#b9c4c9');
-  R(0,0.58*S,0,0.25*S,0.07*S,12,'#a3aeb3');
-  R(0,0.65*S,0,0.16*S,0.05*S,12,'#8f9a9f');
-},0.52,0.52,0.72);
 
 defProp('ball',(b,x,z,s,ry)=>{
   const {S}=FX(b,x,z,ry);
@@ -1680,11 +1671,6 @@ defProp('crate',(b,x,z,s,ry)=>{
   P(0,0.38*S,0,0.74*S,0.10*S,0.66*S,'#c98f5a');       // one band, mid tone
 },0.74,0.66,0.72);
 
-defProp('barrel',(b,x,z,s,ry)=>{
-  const {R}=FX(b,x,z,ry), S=s;
-  R(0,0,0,0.32*S,0.84*S,16,'#c98f5a');
-  R(0,0.80*S,0,0.30*S,0.06*S,16,'#dda876');
-},0.66,0.66,0.86);
 
 defProp('hay',(b,x,z,s,ry)=>{
   const {P,R}=FX(b,x,z,ry), S=s;
@@ -1692,12 +1678,6 @@ defProp('hay',(b,x,z,s,ry)=>{
   P(0,0.74*S,0,0.70*S,0.06*S,0.70*S,'#f0daa0');
 },0.88,0.88,0.82);
 
-defProp('sack',(b,x,z,s,ry)=>{
-  const {P,R}=FX(b,x,z,ry), S=s;
-  R(0,0,0,0.28*S,0.52*S,10,'#dcc9a2');
-  R(0,0.50*S,0,0.18*S,0.14*S,10,'#e8d8b6');
-  P(0,0.60*S,0,0.16*S,0.05*S,0.16*S,'#c9b58d');
-},0.58,0.58,0.66);
 
 defProp('box',(b,x,z,s,ry)=>{
   const {P}=FX(b,x,z,ry), S=s;
@@ -1705,17 +1685,7 @@ defProp('box',(b,x,z,s,ry)=>{
   P(0,0.63*S,0,0.64*S,0.04*S,0.56*S,'#efcda6');
 },0.64,0.56,0.66);
 
-defProp('jar',(b,x,z,s,ry)=>{
-  const {R}=FX(b,x,z,ry), S=s;
-  R(0,0,0,0.24*S,0.60*S,14,'#cf9a63');
-  R(0,0.58*S,0,0.16*S,0.10*S,14,'#e0b184');
-},0.50,0.50,0.70);
 
-defProp('bin',(b,x,z,s,ry)=>{
-  const {R}=FX(b,x,z,ry), S=s;
-  R(0,0,0,0.24*S,0.62*S,14,'#cbd4d8');
-  R(0,0.60*S,0,0.26*S,0.06*S,14,'#dde5e8');
-},0.52,0.52,0.68);
 
 /* ---------- new pieces ---------- */
 defProp('locker',(b,x,z,s,ry)=>{            /* دولاب مدرسي */
@@ -1750,13 +1720,6 @@ defProp('kiosk',(b,x,z,s,ry)=>{             /* كشك */
   P(0,1.62*S,0,1.30*S,0.08*S,0.88*S,'#e0674f');
 },1.30,0.86,1.66);
 
-defProp('planter',(b,x,z,s,ry)=>{           /* أصيص */
-  const {P,R}=FX(b,x,z,ry), S=s;
-  R(0,0,0,0.28*S,0.42*S,10,'#cf8a63');
-  P(0,0.44*S,0,0.44*S,0.05*S,0.44*S,'#8f6a4a');
-  R(0,0.48*S,0,0.30*S,0.30*S,8,'#5fbf5a');
-  R(0,0.68*S,0,0.18*S,0.16*S,8,'#6fce66');
-},0.56,0.56,0.60);
 
 defProp('kitbox',(b,x,z,s,ry)=>{            /* صندوق معدات */
   const {P}=FX(b,x,z,ry), S=s;
@@ -1766,12 +1729,19 @@ defProp('kitbox',(b,x,z,s,ry)=>{            /* صندوق معدات */
 },0.86,0.52,0.50);
 
 defProp('ballcrate',(b,x,z,s,ry)=>{         /* صندوق كور */
-  const {P,R}=FX(b,x,z,ry), S=s;
-  P(0,0.22*S,0,0.80*S,0.44*S,0.62*S,'#d8a267');
-  R(-0.16*S,0.50*S,0,0.16*S,0.16*S,10,'#f2ede2');
-  R(0.16*S,0.50*S,0.10*S,0.16*S,0.16*S,10,'#f2ede2');
-  R(0.02*S,0.50*S,-0.14*S,0.16*S,0.16*S,10,'#f2ede2');
-},0.80,0.62,0.68);
+  const {P}=FX(b,x,z,ry), S=s;
+  const W='#d8a267', D='#b9834f';
+  P(0,0.05*S,0,0.84*S,0.10*S,0.64*S,W);                 /* floor */
+  P(0,0.26*S,-0.30*S,0.84*S,0.44*S,0.06*S,W);           /* back wall */
+  P(-0.39*S,0.26*S,0,0.06*S,0.44*S,0.64*S,W);           /* left */
+  P( 0.39*S,0.26*S,0,0.06*S,0.44*S,0.64*S,W);           /* right */
+  P(0,0.26*S,0.30*S,0.84*S,0.16*S,0.06*S,W);            /* front, low so the balls show */
+  for(const sx of [-0.39,0.39]) for(const sz of [-0.30,0.30])
+    P(sx*S,0.03*S,sz*S,0.09*S,0.06*S,0.09*S,D);         /* feet */
+  const co=Math.cos(ry), si=Math.sin(ry), r=0.16*S, W2=HC('#f8f6f1'), K=HC('#1c1c21');
+  for(const q of [[-0.19,0.00],[0.19,0.00],[0.00,0.13]])
+    b.ball(x+q[0]*S*co+q[1]*S*si, 0.20*S, z-q[0]*S*si+q[1]*S*co, 1, W2,14,8,r,r,r);
+},0.86,0.66,0.52);
 
 defProp('laundry',(b,x,z,s,ry)=>{           /* سلة غسيل */
   const {P,R}=FX(b,x,z,ry), S=s;
@@ -1826,20 +1796,7 @@ defProp('cafetable',(b,x,z,s,ry)=>{         /* طرابيزة كافيه */
 /* ================= per-map dressing =================
    each map swaps the shared shop set for its own pieces. a substitution that cannot be placed
    safely is dropped, never forced: a missing prop is better than a blocked doorway. */
-const DRESS={
-  stadium:{crate:'kitbox', ball:'ball', bench:'benchteam', bin:'bin', barrel:'barrel'},
-  school: {crate:'locker', bench:'desk', stool:'chair', bin:'bin', sack:'suitcase', ball:'ball',
-           plant:'planter', vase:'vase', jar:null},
-  court:  {crate:'ballcrate', ball:'ball', bin:'bin', stool:'chair'},
-  bazaar: {crate:'crate', sack:'sack', barrel:'barrel', jar:'jar', bin:'bin', vase:'vase',
-           plant:'planter', rugroll:'rugroll'},
-  farm:   {hay:'hay', crate:'crate', sack:'sack', barrel:'barrel', jar:'jar'},
-  station:{bench:'chair', crate:'suitcase', sack:'suitcase', bin:'bin'},
-  funfair:{bench:'bench', crate:'kiosk', barrel:'barrel', bin:'bin', ball:'ball', plant:'planter'},
-  harbour:{crate:'crate', barrel:'barrel', sack:'sack', box:'box', jar:'jar', bench:'bench'},
-  camp:   {crate:'crate', barrel:'barrel', hay:'hay', sack:'woodpile', bin:'bin', jar:'jar'},
-  house:  {}
-};
+const DRESS={};   /* the live table is V in 07b_props.js; nothing may reference a removed piece */
 /* the pieces a player may turn into: scenery on the wall (frames, mirrors) and flat rugs never are */
 const NO_DIS={frame:1,mirror:1,rug:1,win:1,lamp:1,clock:1,plant:1};
 let DRESS_ON=null, DRESS_LOG=[], DRESS_SPAWN=null;
@@ -1960,28 +1917,30 @@ defProp('bale',(b,x,z,s,ry)=>{
 },0.96,0.66,0.70);
 
 defProp('coop',(b,x,z,s,ry)=>{                       /* قفص فراخ */
-  const {P,R}=FX(b,x,z,ry), S=s;
-  P(0,0.40*S,0,0.94*S,0.80*S,0.86*S,'#a85f38');
-  P(0,0.82*S,0,1.00*S,0.10*S,0.92*S,'#bd7048');
-  P(0,0.90*S,0,0.62*S,0.12*S,0.60*S,'#c98055');      /* roof ridge */
-  for(let i=-1;i<=1;i++) P(i*0.24*S,0.44*S,-0.44*S,0.10*S,0.62*S,0.05*S,'#e8d8b6');
-  P(0,0.16*S,-0.56*S,0.46*S,0.06*S,0.34*S,'#c98055'); /* ramp */
-  R(0,0.60*S,-0.44*S,0.07*S,0.10*S,8,'#e8d8b6');
-},1.00,0.94,0.96);
+  const {P}=FX(b,x,z,ry), S=s;
+  for(const sx of [-0.42,0.42]) for(const sz of [-0.32,0.32])
+    P(sx*S,0.16*S,sz*S,0.07*S,0.32*S,0.07*S,'#a87b4c');
+  P(0,0.33*S,0,1.02*S,0.06*S,0.78*S,'#c9a06a');
+  P(0,0.56*S,-0.36*S,1.02*S,0.40*S,0.05*S,'#b98d59');
+  P(-0.49*S,0.56*S,0,0.05*S,0.40*S,0.72*S,'#b98d59');
+  P( 0.49*S,0.56*S,0,0.05*S,0.40*S,0.72*S,'#b98d59');
+  for(let i=-4;i<=4;i++) P(i*0.11*S,0.62*S,0.36*S,0.028*S,0.56*S,0.028*S,'#8f8f96');
+  P(0,0.40*S,0.36*S,0.98*S,0.04*S,0.04*S,'#8f8f96');
+  P(0,0.74*S,0.36*S,0.98*S,0.04*S,0.04*S,'#8f8f96');
+  P(0,0.94*S,0,1.10*S,0.06*S,0.86*S,'#c98055');
+  P(0,1.00*S,0,0.50*S,0.07*S,0.42*S,'#d99a6a');
+  P(-0.30*S,0.55*S,0.375*S,0.30*S,0.44*S,0.02*S,'#a87b4c');
+},1.12,0.84,1.06);
 
 defProp('trough',(b,x,z,s,ry)=>{                     /* مدوّد */
   const {P}=FX(b,x,z,ry), S=s;
-  P(0,0.20*S,0,1.00*S,0.40*S,0.44*S,'#9aa3a8');
-  P(0,0.34*S,0,0.92*S,0.10*S,0.34*S,'#b8c0c4');
-  P(0,0.40*S,0,0.86*S,0.04*S,0.28*S,'#6f7a80');
-},1.02,0.46,0.42);
+  for(const sx of [-0.40,0.40]) P(sx*S,0.08*S,0,0.10*S,0.16*S,0.44*S,'#8a6a44');
+  P(0,0.24*S,0,1.12*S,0.30*S,0.52*S,'#b9a179');
+  P(0,0.37*S,0,1.02*S,0.05*S,0.40*S,'#6b5636');
+  P(0,0.40*S,0,0.90*S,0.05*S,0.30*S,'#e0c070');
+  P(0,0.09*S,0,1.02*S,0.05*S,0.30*S,'#8a6a44');
+},1.16,0.54,0.46);
 
-defProp('churn',(b,x,z,s,ry)=>{                      /* حلّاب */
-  const {R}=FX(b,x,z,ry), S=s;
-  R(0,0,0,0.22*S,0.62*S,14,'#cfd6da');
-  R(0,0.60*S,0,0.24*S,0.07*S,14,'#e2e8eb');
-  R(0,0.40*S,0,0.23*S,0.05*S,14,'#b2babe');
-},0.46,0.46,0.68);
 
 /* ---------- harbour ---------- */
 defProp('netroll',(b,x,z,s,ry)=>{                    /* لفة شبك */
@@ -2008,14 +1967,6 @@ defProp('boat',(b,x,z,s,ry)=>{                       /* مركب صغير */
 },1.04,2.64,0.70);
 
 /* ---------- station ---------- */
-defProp('trolley',(b,x,z,s,ry)=>{                    /* عربية شنط */
-  const {P,R}=FX(b,x,z,ry), S=s;
-  P(0,0.30*S,0,0.72*S,0.06*S,0.48*S,'#8a939b');
-  P(0,0.62*S,-0.22*S,0.72*S,0.58*S,0.05*S,'#9aa3ab');
-  P(0,0.90*S,-0.22*S,0.76*S,0.05*S,0.07*S,'#6f7a80');
-  R(-0.28*S,0,0.16*S,0.09*S,0.10*S,10,'#2f353b');
-  R(0.28*S,0,0.16*S,0.09*S,0.10*S,10,'#2f353b');
-},0.76,0.52,0.94);
 
 defProp('suitcase',(b,x,z,s,ry)=>{                   /* شنطة سفر */
   const {P}=FX(b,x,z,ry), S=s;
@@ -2025,12 +1976,13 @@ defProp('suitcase',(b,x,z,s,ry)=>{                   /* شنطة سفر */
   P(0,0.30*S,0,0.70*S,0.06*S,0.31*S,'#8d3a2c');
 },0.68,0.32,0.56);
 
-defProp('cone',(b,x,z,s,ry)=>{                       /* طبق مخروط */
+defProp('cone',(b,x,z,s,ry)=>{                       /* طبق */
   const {P,R}=FX(b,x,z,ry), S=s;
-  P(0,0.03*S,0,0.40*S,0.06*S,0.40*S,'#d9622b');
-  R(0,0.06*S,0,0.17*S,0.46*S,10,'#e8783a');
-  R(0,0.30*S,0,0.10*S,0.08*S,10,'#f4ece0');
-},0.42,0.42,0.52);
+  R(0,0.00*S,0,0.30*S,0.10*S,18,'#efe8d6');      /* body */
+  R(0,0.10*S,0,0.30*S,0.035*S,18,'#fbf5e6');     /* rim, lighter */
+  R(0,0.055*S,0,0.235*S,0.03*S,18,'#d6ccb2');    /* the well, a shade darker */
+  P(0,0.02*S,0,0.20*S,0.02*S,0.20*S,'#cfc5ab');
+},0.62,0.62,0.15);
 
 /* ---------- funfair ---------- */
 defProp('balloon',(b,x,z,s,ry)=>{                    /* بلالين */
@@ -2073,11 +2025,6 @@ defProp('campfire',(b,x,z,s,ry)=>{                   /* نار */
   P(0,0.30*S,0,0.24*S,0.22*S,0.24*S,'#e8783a');
 },0.98,0.98,0.46);
 
-defProp('logseat',(b,x,z,s,ry)=>{                    /* قعدة خشب */
-  const {P,R}=FX(b,x,z,ry), S=s;
-  R(0,0,0,0.23*S,0.44*S,12,'#8a5a33');
-  R(0,0.42*S,0,0.24*S,0.06*S,12,'#c99a63');
-},0.50,0.50,0.48);
 
 defProp('coolbox',(b,x,z,s,ry)=>{                    /* ترمس */
   const {P}=FX(b,x,z,ry), S=s;
@@ -2105,21 +2052,18 @@ defProp('crateB',(b,x,z,s,ry)=>{                     /* صندوق تاني */
 /* ---------- the vocabulary table, replacing the shared one ---------- */
 (function(){
   const V={
-    stadium:{crate:'kitbox', ball:'ball', bench:'benchteam', bin:'bin', barrel:'cone',
-             stool:'cone', plant:'planter'},
-    school: {crate:'locker', bench:'desk', stool:'chair', bin:'bin', sack:'bookshelf',
-             ball:'ball', plant:'planter', jar:null, vase:null},
-    court:  {crate:'ballcrate', ball:'ball', bin:'bin', stool:'bench', bench:'bench'},
-    bazaar: {crate:'crate', sack:'spicepot', barrel:'barrel', jar:'jar', bin:'bin',
-             vase:'vase', plant:'planter', rugroll:'rugroll', stool:'crate'},
-    farm:   {hay:'bale', crate:'coop', sack:'trough', barrel:'churn', jar:'churn'},
-    station:{bench:'bench', crate:'suitcase', sack:'trolley', bin:'bin', barrel:'crate'},
-    funfair:{bench:'bench', crate:'stall', barrel:'stall2', bin:'bin', ball:'balloon',
-             plant:'planter'},
+    stadium:{crate:'kitbox', ball:'ball', bench:'benchteam', barrel:'cone', stool:'cone'},
+    school: {crate:'locker', bench:'desk', stool:'chair', bin:'box', sack:'bookshelf',
+             ball:'ball', vase:null},
+    court:  {crate:'ballcrate', ball:'ball', bin:'bench', stool:'bench', bench:'bench'},
+    bazaar: {crate:'crate', sack:'spicepot', vase:'vase', stool:'crate', rugroll:'rugroll'},
+    farm:   {hay:'bale', crate:'coop', sack:'trough', barrel:'bale', jar:'bale'},
+    station:{bench:'bench', crate:'suitcase', sack:'suitcase', bin:'crate', barrel:'crate'},
+    funfair:{bench:'bench', crate:'stall', barrel:'stall2', bin:'stall2', ball:'balloon'},
     harbour:{crate:'crate', barrel:'buoy', sack:'netroll', box:'crateB', jar:'netroll',
-             bench:'boat', vase:'buoy', plant:'netroll'},
-    camp:   {crate:'logseat', barrel:'campfire', hay:'bale', sack:'woodpile', bin:'coolbox',
-             jar:'coolbox'},
+             bench:'boat', vase:'buoy'},
+    camp:   {crate:'woodpile', barrel:'campfire', hay:'bale', sack:'woodpile',
+             bin:'coolbox', jar:'coolbox'},
     house:  {}
   };
   for(const k in V) DRESS[k]=V[k];
@@ -2133,15 +2077,15 @@ defProp('crateB',(b,x,z,s,ry)=>{                     /* صندوق تاني */
 function dressExtra(id){
   const ADD={
     stadium:[['cone',6],['benchteam',2],['kitbox',2],['ball',2]],
-    station:[['suitcase',4],['trolley',2],['bench',2],['crate',2]],
-    funfair:[['balloon',3],['bench',2],['planter',2],['stall2',1]],
-    camp:  [['logseat',3],['coolbox',2],['woodpile',2]],
+    station:[['suitcase',4],['bench',2],['crate',2]],
+    funfair:[['balloon',3],['bench',2],['stall2',1]],
+    camp:  [['coolbox',2],['woodpile',2],['bale',1]],
     school:[['desk',2],['chair',2],['bookshelf',1]],
-    court: [['bench',2],['cone',2]],
+    court: [['bench',2],['cone',2],['ball',1]],
     harbour:[['crateB',3],['netroll',2],['buoy',1]],
     farm:  [['coop',1],['trough',2],['bale',2]],
     bazaar:[['crate',2],['spicepot',2],['rugroll',1]],
-    house: []
+    house: [['chair',2],['box',2],['crate',1]]
   };
   const list=ADD[id]; if(!list) return 0;
   const base=OBJECTS.slice(); if(!base.length) return 0;
@@ -2167,19 +2111,25 @@ function dressExtra(id){
    it was a white ellipsoid with three dark red boxes stuck through it, so at phone size it read
    as a broken rock: flat underneath, grey, with red holes. now it is a full orange sphere resting
    on the ground with three thin dark bands around it, which is what a ball looks like from far. */
-defProp('ball',(b,x,z,s,ry)=>{
-  const S=s, r=0.34*S, cy=r+0.01*S, N=9;
-  /* stacked slices whose radius follows a circle: the silhouette is a sphere whatever the
-     renderer does with an ellipsoid, and the equator slice is the dark seam */
-  for(let i=0;i<N;i++){
-    const vm=-1+2*(i+0.5)/N;
-    const rr=r*Math.sqrt(Math.max(0,1-vm*vm));
-    const h=(2*r)/N*1.04;
-    if(rr<0.015) continue;
-    const dark=(i===4);
-    b.prism(x,cy+vm*r-h/2,z,rr,h,16,HC(dark?'#33333a':'#e8823a'),ry||0);
+defProp('ball',(b,x,z,s,ry)=>{                       /* كورة: كرة بيضا بنقط سودا */
+  const S=s, r=0.34*S, cy=r+0.012*S, K=HC('#1c1c21'), W=HC('#f8f6f1');
+  const D=[[0,0.88],[0.30,0.18],[1.56,0.18],[2.82,0.18],[4.08,0.18],[5.34,0.18],
+           [0.90,-0.62],[4.00,-0.62],[2.40,-0.95]];
+  const SZ=0.17;
+  b.ball(x,cy,z,1,W,20,12,r,r,r);
+  for(const q of D){
+    const dir=q[0], lat=q[1], hf=Math.sqrt(Math.max(0,1-lat*lat));
+    const nx=Math.sin(dir)*hf, ny=lat, nz=Math.cos(dir)*hf;
+    const tx=Math.cos(dir), tz=-Math.sin(dir), k=r*0.972;
+    for(let i=-1;i<6;i++){
+      const a=i<0?0:i/6*Math.PI*2;
+      const oa=i<0?0:Math.cos(a)*0.62*SZ, ob=i<0?0:Math.sin(a)*0.62*SZ;
+      const vx=nx+tx*oa, vy=ny+ob, vz=nz+tz*oa;
+      const L=Math.hypot(vx,vy,vz)||1;
+      b.box(x+vx/L*k, cy+vy/L*k, z+vz/L*k, SZ*1.30*r, SZ*1.30*r, 0.09*r, K, dir);
+    }
   }
-},0.68,0.68,0.70);
+},0.72,0.72,0.70);
 /* ---------------- the world ----------------
    one house, built on a real plan: a cross of corridors, eight rooms opening onto it,
    a front door, windows in the outside walls, and furniture set against the walls so the
@@ -2408,7 +2358,7 @@ function addWallProp(type,x,z,ry,y){ addProp(type,x,z,1,ry,y||1.5); }
   addProp('sink',-6.0,-8.4,1,-A);
   addWallProp('mirror',-6.14,-8.4,A,1.55);
   addProp('shower',-2.6,-7.0,1,0);
-  addProp('bin',-6.0,-2.6,1,0);
+  addProp('box',-6.0,-2.6,1,0);
 
   /* kitch — counters along the north wall, fridge in the corner, a table for two */
   addProp('counter',2.6,-10.4,1,0);
@@ -2420,8 +2370,8 @@ function addWallProp(type,x,z,ry,y){ addProp(type,x,z,1,ry,y||1.5); }
   addProp('chair',3.9,-5.5,1,PI);
   addProp('chair',3.9,-2.9,1,0);
   addProp('chair',2.6,-4.2,1,-A);
-  addProp('bin',2.2,-2.4,1,0);
-  addProp('jar',2.4,-10.4,1,0,0.90);
+  addProp('box',2.2,-2.4,1,0);
+  addProp('vase',2.4,-10.4,1,0,0.90);
   addProp('plant',6.0,-2.4,1,0);
 
   /* store — shelves on three walls, crates and sacks stacked between them */
@@ -2431,9 +2381,9 @@ function addWallProp(type,x,z,ry,y){ addProp(type,x,z,1,ry,y||1.5); }
   addProp('bookshelf',10.4,-5.0,1,PI/2);
   addProp('crate',8.2,-7.6,1,0.3);
   addProp('crate',9.2,-6.6,1,-0.2);
-  addProp('barrel',7.4,-5.2,1,0);
-  addProp('sack',9.8,-3.2,1,0.2);
-  addProp('sack',8.6,-2.6,1,-0.3);
+  addProp('crate',7.4,-5.2,1,0);
+  addProp('box',9.8,-3.2,1,0.2);
+  addProp('box',8.6,-2.6,1,-0.3);
   addProp('box',7.2,-2.6,1,0.4);
 
   /* living — the sofa on the south wall, the screen opposite, a rug between them */
@@ -2486,7 +2436,7 @@ function addWallProp(type,x,z,ry,y){ addProp(type,x,z,1,ry,y||1.5); }
   addProp('rug',-1.0,-6.0,1,PI/2);
   addProp('rug',-1.0,6.0,1,PI/2);
   addProp('bench',9.4,0.9,1,PI/2);
-  addProp('bin',-1.0,2.4,1,0);
+  addProp('box',-1.0,2.4,1,0);
   addWallProp('frame',6.6,-1.33,0,1.55);
   addWallProp('frame',-6.6,1.33,0,1.55);
 })();
@@ -2895,8 +2845,8 @@ function buildStadium(){
   }
   putProp('ball',0.8,-1.2,1,0); putProp('ball',-1.6,2.4,1,0); putProp('ball',3.2,4.6,1,0);
   putProp('crate',-11.6,9.6,1,0.3); putProp('crate',-10.4,9.0,1,-0.4);
-  putProp('crate',11.4,9.4,1,0.2); putProp('barrel',-11.8,-9.4,1,0);
-  putProp('bin',-3.0,12.4,1,0); putProp('bin',3.0,12.4,1,0);
+  putProp('crate',11.4,9.4,1,0.2); putProp('crate',-11.8,-9.4,1,0);
+  putProp('box',-3.0,12.4,1,0); putProp('box',3.0,12.4,1,0);
   perimeter(HC('#9aa3a8'));
   ROOMS=[{x:0,z:0},{x:-8,z:0},{x:8,z:0},{x:0,z:-6},{x:0,z:6},{x:-11,z:-9},{x:11,z:-9},
          {x:-11,z:9},{x:11,z:9},{x:-5,z:9},{x:5,z:9},{x:0,z:11}];
@@ -2948,13 +2898,13 @@ function buildSchool(){
   lowWall(-8,14.0,-2.4,14.0,1.8,MK.stone2); lowWall(2.4,14.0,8,14.0,1.8,MK.stone2);
   putProp('crate',4.4,9.6,1,0.3); putProp('crate',5.0,8.6,1,-0.4); putProp('crate',3.6,8.4,1,0.5);
   putProp('crate',-9.2,10.4,1,-0.2); putProp('crate',-10.2,9.4,1,0.4);
-  putProp('sack',1.2,9.4,1,0.3); putProp('sack',2.6,8.6,1,-0.3);
-  putProp('bin',-6.0,12.4,1,0); putProp('bin',6.0,12.4,1,0);
-  putProp('bin',-12.6,-6.4,1,0); putProp('bin',-12.6,6.4,1,0);
+  putProp('box',1.2,9.4,1,0.3); putProp('box',2.6,8.6,1,-0.3);
+  putProp('box',-6.0,12.4,1,0); putProp('box',6.0,12.4,1,0);
+  putProp('box',-12.6,-6.4,1,0); putProp('box',-12.6,6.4,1,0);
   putProp('ball',0.8,-1.2,1,0); putProp('ball',-1.4,-2.4,1,0);
   putProp('stool',-2.4,-7.6,1,0); putProp('stool',-3.2,-7.6,1,0);
   putProp('plant',-6.4,-11.0,1,0); putProp('plant',-6.4,11.0,1,0);
-  putProp('jar',8.8,3.4,1,0); putProp('jar',9.6,2.6,1,0);
+  putProp('vase',8.8,3.4,1,0); putProp('vase',9.6,2.6,1,0);
   putProp('vase',-6.8,2.6,1,0);
   perimeter(MK.stone2);
   ROOMS=[{x:-4,z:-6},{x:-4,z:0},{x:-4,z:6},{x:2,z:6},{x:6,z:-6},{x:0,z:0},{x:6,z:4},
@@ -3006,7 +2956,7 @@ function buildCourt(){
   putProp('ball',0.6,-1.4,1,0); putProp('ball',-1.8,1.6,1,0); putProp('ball',2.4,2.8,1,0);
   putProp('crate',-11.8,-9.6,1,0.3); putProp('crate',-10.6,-10.4,1,-0.3);
   putProp('crate',11.6,9.8,1,0.2); putProp('crate',12.4,8.6,1,0.5);
-  putProp('bin',-12.8,6.0,1,0); putProp('bin',12.8,-6.0,1,0);
+  putProp('box',-12.8,6.0,1,0); putProp('box',12.8,-6.0,1,0);
   putProp('stool',-9.4,-11.2,1,0); putProp('stool',9.4,-11.2,1,0);
   perimeter(MK.steel);
   ROOMS=[{x:0,z:0},{x:-8,z:-4},{x:8,z:-4},{x:-8,z:4},{x:8,z:4},{x:0,z:6},{x:0,z:-6},
@@ -3052,16 +3002,16 @@ function buildBazaar(){
   putProp('crate',-3.6,-9.2,1,0.3); putProp('crate',-3.4,-8.0,1,-0.2); putProp('crate',-3.8,-6.8,1,0.5);
   putProp('crate',3.6,-4.6,1,-0.3); putProp('crate',3.4,-3.4,1,0.4);
   putProp('crate',-3.6,5.0,1,0.2); putProp('crate',3.6,8.2,1,-0.4); putProp('crate',3.8,9.4,1,0.3);
-  putProp('sack',-3.4,-11.6,1,0.2); putProp('sack',3.4,-11.6,1,-0.2);
-  putProp('sack',-3.4,11.4,1,0.3); putProp('sack',3.4,11.4,1,0.1);
-  putProp('barrel',-6.8,2.6,1,0); putProp('barrel',6.8,-2.6,1,0);
-  putProp('barrel',-6.8,-6.0,1,0); putProp('barrel',6.8,6.0,1,0);
-  putProp('jar',-6.6,-4.2,1,0); putProp('jar',6.6,4.2,1,0);
-  putProp('jar',-6.6,8.4,1,0); putProp('jar',6.6,-8.4,1,0);
+  putProp('box',-3.4,-11.6,1,0.2); putProp('box',3.4,-11.6,1,-0.2);
+  putProp('box',-3.4,11.4,1,0.3); putProp('box',3.4,11.4,1,0.1);
+  putProp('crate',-6.8,2.6,1,0); putProp('crate',6.8,-2.6,1,0);
+  putProp('crate',-6.8,-6.0,1,0); putProp('crate',6.8,6.0,1,0);
+  putProp('vase',-6.6,-4.2,1,0); putProp('vase',6.6,4.2,1,0);
+  putProp('vase',-6.6,8.4,1,0); putProp('vase',6.6,-8.4,1,0);
   putProp('rugroll',-6.4,11.0,1,0); putProp('rugroll',6.4,-11.0,1,0);
   putProp('vase',-6.5,5.4,1,0); putProp('vase',6.5,-5.4,1,0);
   putProp('plant',-7.6,-11.6,1,0); putProp('plant',7.6,11.6,1,0);
-  putProp('bin',-2.8,12.6,1,0); putProp('bin',2.8,12.6,1,0);
+  putProp('box',-2.8,12.6,1,0); putProp('box',2.8,12.6,1,0);
   perimeter(MK.brick);
   ROOMS=[{x:0,z:-10},{x:0,z:-5},{x:0,z:0},{x:0,z:5},{x:0,z:10},
          {x:-5.2,z:-11.2},{x:5.2,z:-11.2},{x:-5.2,z:-7.2},{x:5.2,z:-7.2},
@@ -3121,9 +3071,9 @@ function buildFarm(){
   solid(6.0,-11.4,2.6,1.8,1.6);
   putProp('crate',-2.4,-6.2,1,0.3); putProp('crate',2.6,-4.4,1,-0.3);
   putProp('crate',-2.6,4.0,1,0.4); putProp('crate',2.4,6.4,1,0.2);
-  putProp('sack',-2.4,10.6,1,0.2); putProp('sack',2.4,10.6,1,-0.2);
-  putProp('barrel',-2.4,-11.6,1,0); putProp('barrel',2.4,-11.6,1,0);
-  putProp('jar',-2.4,0.4,1,0); putProp('jar',2.4,0.4,1,0);
+  putProp('box',-2.4,10.6,1,0.2); putProp('box',2.4,10.6,1,-0.2);
+  putProp('crate',-2.4,-11.6,1,0); putProp('crate',2.4,-11.6,1,0);
+  putProp('vase',-2.4,0.4,1,0); putProp('vase',2.4,0.4,1,0);
   treeLine(-14.4,-14.4,14.4,-14.4,9,1.0);
   treeAt(14.2,10.4,1.1,3); treeAt(13.0,12.6,1.0,5);
   perimeter(MK.wood3);
@@ -3188,8 +3138,8 @@ function buildStation(){
   for(const x of [-9,-3,3,9]) lampAt(x,-8.4,3.4);
   putProp('crate',-2.4,7.0,1,0.2); putProp('crate',-1.2,7.6,1,-0.3);
   putProp('crate',2.4,-7.0,1,0.4); putProp('crate',3.6,-7.6,1,0.1);
-  putProp('sack',-4.4,7.2,1,0.2); putProp('sack',4.4,-7.2,1,-0.2);
-  putProp('bin',-7.6,6.8,1,0); putProp('bin',7.6,-6.8,1,0);
+  putProp('box',-4.4,7.2,1,0.2); putProp('box',4.4,-7.2,1,-0.2);
+  putProp('box',-7.6,6.8,1,0); putProp('box',7.6,-6.8,1,0);
   putProp('bench',-13.0,2.0,1,0.4);
   perimeter(HC('#8b8f93'));
   ROOMS=[{x:0,z:-8},{x:0,z:8},{x:-8,z:-8},{x:8,z:-8},{x:-8,z:8},{x:8,z:8},
@@ -3251,8 +3201,8 @@ function buildFunfair(){
   solid(0,13.4,2.9,2.3,2.4);
   for(const a of [0.6,2.2,3.8,5.4]) bench(Math.cos(a)*6.4,Math.sin(a)*6.4+1.0,-a);
   putProp('crate',-3.2,-11.2,1,0.3); putProp('crate',3.2,11.2,1,-0.3);
-  putProp('barrel',-13.0,3.4,1,0); putProp('barrel',13.0,-3.4,1,0);
-  putProp('bin',-4.6,12.4,1,0); putProp('bin',4.6,12.4,1,0);
+  putProp('crate',-13.0,3.4,1,0); putProp('crate',13.0,-3.4,1,0);
+  putProp('box',-4.6,12.4,1,0); putProp('box',4.6,12.4,1,0);
   putProp('ball',0.6,-4.4,1,0); putProp('ball',-1.8,-6.0,1,0);
   putProp('plant',12.8,12.8,1,0); putProp('plant',-12.8,12.8,1,0);
   perimeter(HC('#6d5f78'));
@@ -3313,12 +3263,12 @@ function buildHarbour(){
   /* nets, crates, barrels, ropes on the dock */
   putProp('crate',-2.6,0.4,1,0.3); putProp('crate',-1.4,1.2,1,-0.3); putProp('crate',-2.2,2.4,1,0.5);
   putProp('crate',1.8,-1.0,1,0.2); putProp('crate',2.6,0.2,1,0.4);
-  putProp('barrel',-4.4,-1.2,1,0); putProp('barrel',-4.4,0.4,1,0);
-  putProp('barrel',6.0,-1.4,1,0); putProp('barrel',6.0,0.2,1,0);
-  putProp('sack',-8.0,7.4,1,0.2); putProp('sack',-6.8,8.2,1,-0.2);
-  putProp('sack',9.6,10.4,1,0.3); putProp('sack',8.4,10.4,1,-0.1);
+  putProp('crate',-4.4,-1.2,1,0); putProp('crate',-4.4,0.4,1,0);
+  putProp('crate',6.0,-1.4,1,0); putProp('crate',6.0,0.2,1,0);
+  putProp('box',-8.0,7.4,1,0.2); putProp('box',-6.8,8.2,1,-0.2);
+  putProp('box',9.6,10.4,1,0.3); putProp('box',8.4,10.4,1,-0.1);
   putProp('box',-3.0,8.6,1,0.3); putProp('box',2.0,9.4,1,-0.4);
-  putProp('jar',-9.6,3.0,1,0); putProp('jar',-9.6,4.2,1,0);
+  putProp('vase',-9.6,3.0,1,0); putProp('vase',-9.6,4.2,1,0);
   putProp('bench',-1.0,9.8,1,0);
   perimeter(HC('#9c9482'));
   ROOMS=[{x:0,z:0},{x:-6,z:0},{x:6,z:0},{x:0,z:6},{x:-9,z:6},{x:9,z:6},
@@ -3374,10 +3324,10 @@ function buildCamp(){
   for(const [x,z] of [[-3.0,4.6],[3.4,4.2],[7.6,-6.2],[-7.4,-6.6],[-2.6,-7.6]]) bushAt(x,z,1.0);
   /* the camp props: crates by the tents, a sack, a barrel, a lantern post */
   putProp('crate',-6.6,-1.4,1,0.3); putProp('crate',-6.4,0.0,1,-0.2);
-  putProp('crate',6.4,-1.6,1,0.4); putProp('sack',4.2,2.6,1,0.2);
-  putProp('barrel',-2.4,2.2,1,0); putProp('barrel',2.6,2.4,1,0);
+  putProp('crate',6.4,-1.6,1,0.4); putProp('box',4.2,2.6,1,0.2);
+  putProp('crate',-2.4,2.2,1,0); putProp('crate',2.6,2.4,1,0);
   putProp('hay',-1.2,-4.4,1,0.3); putProp('hay',1.4,-4.6,1,-0.2);
-  putProp('bin',-3.4,7.4,1,0); putProp('jar',3.0,7.2,1,0);
+  putProp('box',-3.4,7.4,1,0); putProp('vase',3.0,7.2,1,0);
   block(-7.4,1.7,3.6,0.14,3.4,0.14,HC(MK.wood3));
   block(-7.4,3.5,3.6,0.5,0.4,0.5,HC(MK.lemon));
   solid(-7.4,3.6,0.5,0.5,3.4);
@@ -3482,7 +3432,7 @@ const DISC=(function(){
    edge, and he holds the phone sideways to play. on a screen that is already wide it is only
    scaled. one factor for the whole box, so nothing can leave the screen and every button keeps
    its size relative to the others. */
-const DW=740, DH=360;
+const DW=740; let DH=360;
 let GW=DW,GH=DH,ROT=false,ROT_DIR=1,DPR=1;
 const LAY={k:1,ox:0,oy:0};
 const gameEl=document.getElementById('game');
@@ -3490,24 +3440,29 @@ function layout(){
   const vw=window.innerWidth, vh=window.innerHeight;
   const upright = vh > vw + 8;
   ROT = upright;
+  /* the stage is the real screen, never a fixed box. the width stays the design's 740 and the
+     height is whatever the screen's own shape needs, so the game fills every phone edge to edge
+     and there is no letterbox band on any of them. */
+  const SW = upright? vh : vw;          /* stage width on the screen, in css px */
+  const SH = upright? vw : vh;          /* stage height on the screen, in css px */
+  DH = Math.max(220, Math.round(DW * SH / SW));
   GW = DW; GH = DH;
   let k, tf;
   if(ROT){
-    /* turned: the box's 360 side lies along the screen's width and its 740 side down the screen */
-    k = Math.max(0.2, Math.min(vw/DH, vh/DW));
+    /* turned: the 740 side runs down the screen and the box's own height runs across it */
+    k = Math.max(0.2, vh/DW);
     LAY.k = k; LAY.ox = vw; LAY.oy = 0;
     tf='translate('+vw+'px,0px) rotate(90deg) scale('+k+')';
   }else{
-    k = Math.max(0.2, Math.min(vw/DW, vh/DH));
-    LAY.k = k;
-    LAY.ox = Math.round((vw - DW*k)/2); LAY.oy = Math.round((vh - DH*k)/2);
-    tf='translate('+LAY.ox+'px,'+LAY.oy+'px) scale('+k+')';
+    k = Math.max(0.2, vw/DW);
+    LAY.k = k; LAY.ox = 0; LAY.oy = 0;
+    tf='scale('+k+')';
   }
   gameEl.style.width=DW+'px'; gameEl.style.height=DH+'px';
   gameEl.style.left='0px'; gameEl.style.top='0px';
   gameEl.style.transformOrigin='0 0';
   gameEl.style.transform=tf;
-  window.__hudKX=k; window.__hudKY=k;
+  window.__hudKX=k; window.__hudKY=k; window.__DH=DH;
   window.__rotPause=false;
   const ro=document.getElementById('rotOv');
   if(ro) ro.classList.remove('on');
@@ -3536,7 +3491,7 @@ let stickId=null, dragId=null, dragPrev=null;
 
 /* the hud sits inside the same 740x360 box, so a pointer comes back the same way */
 function hudMap(cx,cy){ return toGame(cx,cy); }
-function stickCenter(){ return {x:20+56, y:360-18-56}; }
+function stickCenter(){ return {x:20+56, y:GH-18-56}; }
 function setStick(dx,dy){
   const R=46, l=Math.hypot(dx,dy);
   const k=l>R?R/l:1;
@@ -3801,7 +3756,7 @@ const PROP_AR={crate:'صندوق',barrel:'برميل',hay:'بالة قش',jar:'�
   sink:'حوض',tub:'بانيو',shower:'دش',console:'كونسول',sideboard:'بوفيه',shoerack:'رف جزمة',
   bale:'بالة قش',coop:'قفص فراخ',trough:'مدوّد',churn:'حلّاب',netroll:'لفة شبك',buoy:'عوّامة',
   boat:'مركب',trolley:'عربية شنط',cone:'طبق',balloon:'بلالين',stall2:'بسطة',campfire:'نار',
-  logseat:'قعدة خشب',coolbox:'ترمس',spicepot:'شيكارة توابل',
+  logseat:'قعدة خشب',coolbox:'ترمس',spicepot:'شيكارة توابل',crateB:'صندوق خشب',frame:'إطار صور',mirror:'مراية',rug:'سجادة',
   armchair:'فوتيه',bench:'دكة',stove:'بوتاجاز',shelf:'رف',books:'كتب',book:'كتاب'};
 
 function propName(t){ return PROP_AR[t]||'حاجة'; }
@@ -5360,7 +5315,7 @@ requestAnimationFrame(frame);
   var hud=document.getElementById('roundHud');
   if(!hud) return;
   function fit(){
-    hud.style.width='740px'; hud.style.height='360px';
+    hud.style.width='740px'; hud.style.height=(window.__DH||360)+'px';
     hud.style.left='0'; hud.style.top='0'; hud.style.right='auto'; hud.style.bottom='auto';
     hud.style.margin='0';
     hud.style.transformOrigin='0 0';
