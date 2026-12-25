@@ -155,6 +155,9 @@ function bindMesh(m){
 function Builder(){this.p=[];this.n=[];this.c=[];this.i=[];this.v=0;}
 Builder.prototype.quad=function(a,b,d,e,col){
   // a,b,d,e: arrays [x,y,z] ccw
+  /* a colour that never reached a number used to be uploaded as NaN and the surface came out
+     solid black - a "mesh with no material". nothing gets through any more. */
+  if(!col||!isFinite(col[0])||!isFinite(col[1])||!isFinite(col[2])) col=[0.72,0.70,0.66];
   const ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2];
   const vx=d[0]-a[0],vy=d[1]-a[1],vz=d[2]-a[2];
   let nx=uy*vz-uz*vy, ny=uz*vx-ux*vz, nz=ux*vy-uy*vx;
@@ -538,7 +541,7 @@ function drawCharacter(ch, px,py,pz, rotY, phase, crouch, extraLean){
        follows the walk, the lean and the turn, and never floats */
     const gq=[0,-0.8434,0,0.5373];           /* -90 deg about Y: gun +x -> body forward */
     const gsl=1.55;                                  /* model length 1.0 -> 0.80 m in his hands */
-    const L=m4trs2([-0.6705,1.2075,0.1905],gq,[gsl,gsl,gsl],M4());
+    const L=m4trs2([-0.6305,1.4475,0.1505],gq,[gsl,gsl,gsl],M4());
     drawGunModel(m4mulr(root,L,M4()));
   }
   bindMesh(boxBuf);
@@ -1488,7 +1491,7 @@ function buildSchool(){
   block(0,0.03,-12.2,26,0.06,0.3,MK.stone2); block(0,0.03,12.2,26,0.06,0.3,MK.stone2);
   /* the school: one long block along -x, windows in a row, a clock over the door */
   bldg(-11.6,0,5.0,23,4.6,HC('#fdf3df'),HC('#e8735c'),['+x'],'#bfe6f2');
-  block(-8.9,0.20,0,1.6,0.40,2.6,HC(trim));
+  block(-8.9,0.20,0,1.6,0.40,2.6,trim);
   block(-8.95,1.55,0,0.14,2.6,2.4,HC(MK.woodDark));
   block(-9.0,3.9,0,0.10,0.9,0.9,HC(MK.cream)); block(-8.94,3.9,0,0.08,0.7,0.7,HC(MK.dark));
   /* painted play lines: a track down the middle, a hopscotch grid, a goal box */
@@ -2042,7 +2045,7 @@ const SB=new Builder();
   SB.prism(0,0.62,0,1.12,0.07,14,[0.55,0.49,0.40]);
   for(let k=0;k<7;k++){
     const a=k/7*TAU;
-    SB.box(Math.cos(a)*5.6,0.35,Math.sin(a)*5.6,0.7,0.7+((k*13)%3)*0.35,0.7,[0.19,0.20,0.24]);
+    SB.box(Math.cos(a)*5.6,0.35,Math.sin(a)*5.6,0.7,0.7+((k*13)%3)*0.35,0.7,[0.66,0.60,0.74]);
   }
   SB.prism(0,-0.02,0,6.4,0.12,24,[0.14,0.15,0.19]);
 })();
@@ -2536,7 +2539,7 @@ function screenCandidates(){
 }
 function fireShotAt(sx,sy){
   if(typeof animOnce==='function' && player && player.char) animOnce(player.char,'Shoot_OneHanded',0.62);
-  if(G.mode!=='play'||G.role!=='seeker'||G.shots<=0||G.flash>0.15) return;
+  if(G.mode!=='play'||G.role!=='seeker'||G.flash>0.15) return;
   const list=screenCandidates();
   let best=null, bd=96;                        /* a generous tap radius: a kid on the move is easy to hit */
   for(const c of list){
@@ -2554,14 +2557,13 @@ function fireShotAt(sx,sy){
     const k=best.ref;
     k.caught=true; k.state='caught'; G.caught++;
     shakeCam(0.35); sfx('found'); hitFlash();
-    flashMsg('طلع '+k.char.name+'! الطلقة دي مش من التلاتة');
+    flashMsg('طلع '+k.char.name+'!');
     if(G.caught>=kids.length) endGame(true);
     return;
   }
   const o=best.ref;
-  G.shots--; shakeCam(0.75); sfx('miss'); hitFlash(); animOnce(player.char,'Punch',0.5);
-  flashMsg('ده مش حد... ده '+propName(o.type)+' · فاضل '+ar(Math.max(0,G.shots)));
-  if(G.shots<=0 && !(typeof NET!=='undefined'&&NET.on)) endGame(false);
+  shakeCam(0.75); sfx('miss'); hitFlash(); animOnce(player.char,'Punch',0.5);
+  flashMsg('ده مش حد... ده '+propName(o.type));
 }
 function fireShot(){
   fireShotAt(GW/2,GH*0.42);
@@ -2707,7 +2709,7 @@ function update(dt){
     if(G.pingT<=0){
       G.pingT=PING_EVERY; G.pingFlash=2.6; G.pings++;
       shakeCam(0.3);
-      if(!asSeeker && seeker.shots>0){
+      if(!asSeeker){
         let best=null,bd=1e9;
         for(const k of kids){ if(k.caught||k.state!=='hide') continue;
           const d=Math.hypot(k.x-seeker.x,k.z-seeker.z); if(d<bd){bd=d;best=k;} }
@@ -2774,12 +2776,10 @@ function resolveSeekerShot(){
       return;
     }
   }
-  /* wrong guess: one of his three is gone */
-  seeker.shots--;
+  /* wrong guess: he spends nothing, he just keeps hunting */
   shakeCam(0.5);
-  flashMsg('الشاويش ضرب '+propName(t.type)+' وطلع فاضي · فاضل له '+ar(Math.max(0,seeker.shots)));
+  flashMsg('الشاويش ضرب '+propName(t.type)+' وطلع فاضي');
   seeker.state='patrol'; seeker.path=[]; seeker.sus=0;
-  if(seeker.shots<=0) endGame(true);
 }
 
 
@@ -2865,13 +2865,13 @@ function updateSeekerAI(dt, moved){
   }
 
   /* a shape that bothers him stops him: he goes to look at it instead of walking past */
-  if(seeker.sus>0.12 && seeker.state==='patrol' && seeker.shots>0 && target){
+  if(seeker.sus>0.12 && seeker.state==='patrol'  && target){
     seeker.state='investigate';
     seeker.lead={x:target.x,z:target.z,type:target.type};
     seeker.path=[]; seeker.pi=0;
   }
 
-  if(seeker.sus>=1 && seeker.state!=='aim' && seeker.shots>0 && target && Math.hypot(target.x-seeker.x,target.z-seeker.z)<6.5){
+  if(seeker.sus>=1 && seeker.state!=='aim'  && target && Math.hypot(target.x-seeker.x,target.z-seeker.z)<6.5){
     seeker.state='aim'; seeker.aimT=0.85;
     seeker.aimTarget = target || (seeker.lead? {x:seeker.lead.x,z:seeker.lead.z,type:seeker.lead.type} : null);
   }
@@ -2918,7 +2918,7 @@ function updateSeekerAI(dt, moved){
     const dp=Math.hypot(player.x-seeker.x,player.z-seeker.z);
     if(player.dis && dp<3.2) seeker.sus+=dt*1.7;
     if(seeker.inspT<=0){
-      if(seeker.sus>=0.8 && seeker.shots>0 && Math.hypot(seeker.lead.x-seeker.x,seeker.lead.z-seeker.z)<6.5){
+      if(seeker.sus>=0.8  && Math.hypot(seeker.lead.x-seeker.x,seeker.lead.z-seeker.z)<6.5){
         seeker.state='aim'; seeker.aimT=0.7; seeker.sus=0;
         seeker.aimTarget={x:seeker.lead.x,z:seeker.lead.z,type:seeker.lead.type};
       }else{
@@ -2958,7 +2958,7 @@ function updateSeekerAI(dt, moved){
       const d=Math.hypot(seeker.lead.x-seeker.x,seeker.lead.z-seeker.z);
       if(d<2.6){
         seeker.sus=Math.min(1,seeker.sus+dt*0.9);
-        if(seeker.sus>=1 && seeker.shots>0){
+        if(seeker.sus>=1 ){
           seeker.state='aim'; seeker.aimT=0.7;
           seeker.aimTarget={x:seeker.lead.x,z:seeker.lead.z,type:seeker.lead.type};
         }
@@ -3002,10 +3002,9 @@ function hudTick(dt){
   const pct=Math.min(100,Math.round(G.detect*100));
   eyeFill.style.width=pct+'%';
   eyeWrap.classList.toggle('alarm', G.detect>=0.85);
+  eyeWrap.style.display = asSeeker? 'none' : '';
   if(asSeeker){
-    eyeLbl.innerHTML='<b>طلقاتك</b><span>'+ar(G.shots)+' / ٣</span>';
-    eyeFill.style.width=(G.shots/3*100)+'%';
-    eyeWrap.classList.toggle('alarm', G.shots<=1);
+    eyeWrap.style.display='none';   /* no ammo counter: his shots are unlimited */
   }else if(typeof NET!=='undefined'&&NET.on){
     const left=1+NET.peers.length-NET.caught;
     eyeLbl.innerHTML='<b>مختبيين</b><span>'+ar(Math.max(0,left))+'</span>';
@@ -3099,6 +3098,7 @@ const SEEKER_H=2.049, SEEKER_G=1.34;
 })();
 
 /* ---------------- render ---------------- */
+const SELSKY=[0.38,0.72,0.96];   /* the start screen's one flat colour */
 let camS={x:0,y:0,z:0,init:false};
 function setLight(){
   const lx=0.42,ly=0.80,lz=0.34, ll=Math.hypot(lx,ly,lz);
@@ -3150,30 +3150,11 @@ function hitFlash(){
   el.style.opacity='1'; setTimeout(()=>{ el.style.opacity='0'; },230);
 }
 
-function blob(x,z,r){
-  const m=m4s(x,0.035,z,r*0.92,1,r*0.92);
-  gl.uniformMatrix4fv(U.uModel,false,m);
-  gl.uniform3f(U.uSize,1,1,1); gl.uniform3f(U.uInvSize,1,1,1);
-  gl.uniform3f(U.uTint,0.28,0.27,0.24);
-  gl.uniform1f(U.uEmis,0);
-  gl.uniformMatrix4fv(U.uMVP,false,_vpm);
-  bindMesh(DISC);
-  gl.drawElements(gl.TRIANGLES,DISC.count,gl.UNSIGNED_SHORT,0);
-  bindMesh(boxBuf);
-}
-function ring(x,z,r,col){
-  const seg=8;
-  for(let k=0;k<seg;k++){
-    const a=k/seg*TAU;
-    const m=m4trs(x+Math.cos(a)*r,0.04,z+Math.sin(a)*r,0,a,0);
-    gl.uniformMatrix4fv(U.uModel,false,m);
-    gl.uniform3f(U.uSize,0.07,0.015,0.24); gl.uniform3f(U.uInvSize,1/0.07,66,1/0.24);
-    gl.uniform3f(U.uTint,col[0],col[1],col[2]);
-    gl.uniform1f(U.uEmis,0.0);
-    gl.uniformMatrix4fv(U.uMVP,false,_vpm);
-    gl.drawElements(gl.TRIANGLES,boxCount,gl.UNSIGNED_SHORT,0);
-  }
-}
+/* no disc and no ring on the ground under anyone any more. a round shadow under a character
+   gives him away the moment he tries to hide as a crate, and the same shape under a real prop
+   gives away the prop. both calls are kept so every call site still reads, and both do nothing. */
+function blob(x,z,r){ bindMesh(boxBuf); }
+function ring(x,z,r,col){ bindMesh(boxBuf); }
 /* how far the camera can sit behind the player before something gets in the way.
    casts the real 3D ray from the character's head out to where the camera wants to be,
    so doorways and the lintel over them count as obstructions too. */
@@ -3298,23 +3279,22 @@ function drawDisguise(d, x,y,z, wob){
 }
 
 function render(dt){
-  gl.clearColor(SKY[0],SKY[1],SKY[2],1);
+  const _bg=(G.mode==='select')?SELSKY:SKY;
+  gl.clearColor(_bg[0],_bg[1],_bg[2],1);
   gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   const asp=cv.width/Math.max(1,cv.height);
   const proj=m4persp(58*Math.PI/180,asp,0.08,190);
   setLight();
 
   if(G.mode==='select'){
+    /* one flat colour behind him, no stage, no podium, no props: he stands in the middle */
     const a=G.showA;
-    const cx=Math.sin(a)*4.1, cz=Math.cos(a)*4.1;
-    const view=m4lookAt(cx,1.72,cz, 0,1.22,0, 0,1,0);
+    const cx=Math.sin(a)*1.95, cz=Math.cos(a)*1.95;
+    const view=m4lookAt(cx,1.02,cz, 0,0.56,0, 0,1,0);
     _vpm=m4mul(proj,view);
-    flat(showMesh);
     bindMesh(boxBuf);
-    const nf=(typeof lobbyFriends==='function')?lobbyFriends().length:0;
-    blob(0,0,1.15+0.78*nf);
     const ch=ROSTER[G.sel].mesh;
-    drawCharacter(ch,0,0.72,0, a+0.42, Math.sin(G.t*1.6)*0.45, 0, 0);
+    drawCharacter(ch,0,0,0, a+0.42, Math.sin(G.t*1.6)*0.45, 0, 0);
     if(typeof drawLobbyFriends==='function') drawLobbyFriends();
     return;
   }
@@ -3423,11 +3403,6 @@ function render(dt){
     if(seeker.state==='chase') ring(seeker.x,seeker.z,1.2,[1.0,0.35,0.3]);
     if(seeker.state==='aim') ring(seeker.x,seeker.z,0.9,[1.0,0.85,0.3]);
     drawCharacter(SEEKER_CHAR.mesh, seeker.x,0,seeker.z, seeker.rotY, seeker.phase, 0, 0);
-    /* the killer's pistol, drawn with the proven box helper right where his right hand is */
-    { const a=seeker.rotY, sn=Math.sin(a), cs=Math.cos(a);
-      const bx=seeker.x+sn*0.22+cs*0.34, bz=seeker.z+cs*0.22-sn*0.34, by=0.90;
-      edgeBox(bx,by,bz, 0.16,0.16,0.44, [0.13,0.14,0.17], 0.10);
-      edgeBox(bx-sn*0.10,by-0.20,bz-cs*0.10, 0.15,0.34,0.16, [0.09,0.09,0.11], 0.10); }
   }
 }
 
@@ -3661,10 +3636,9 @@ function endGame(win){
   const asSeeker=G.role==='seeker';
   if(asSeeker){
     if(win){ t.textContent='لقيتهم كلهم'; t.style.color='#8de08a';
-      p.textContent='طلعوا '+ar(G.caught)+' من '+ar(kids.length)+' وفاضل لك '+ar(G.shots)+' طلقة. الطلقة الصح مش بتتحسب.'; }
-    else{ t.textContent= G.shots<=0? 'خلصت طلقاتك!' : 'هربوا منك!'; t.style.color='#ff8f6b';
-      p.textContent= G.shots<=0? 'ضربت على حاجات مطلعتش حد. الشاويش اللي يخطئ ٣ مرات يخسر.'
-                               : 'الوقت خلص وفيه ناس لسه مختبية. جرّب تاني واتأمل الأشكال.'; }
+      p.textContent='طلعوا '+ar(G.caught)+' من '+ar(kids.length)+'. ضربك مفتوح، مفيش عدّاد طلقات.'; }
+    else{ t.textContent='هربوا منك!'; t.style.color='#ff8f6b';
+      p.textContent='الوقت خلص وفيه ناس لسه مختبية. جرّب تاني واتأمل الأشكال.'; }
   }else{
     if(win){ t.textContent='هربت منه'; t.style.color='#8de08a';
       p.textContent='الشاويش خلّص طلقاته التلاتة على حاجات مطلعتش حد. جرّب حد تاني من الشلة.'; }
@@ -4030,6 +4004,7 @@ async function netRoomHost(mp){
   const code=sixDigit();
   const peer=new Peer(peerIdFor(code), peerOpts());
   ROOM.peer=peer; ROOM.code=code;
+  regRegister(code);
   await peerOpen(peer);
   peer.on('call',(c)=>{ roomAnswer(c); });
   peer.on('connection',(conn)=>{
@@ -4153,7 +4128,7 @@ function drawLobbyFriends(){
       const base=ROSTER[lobbyHash(f.id)%ROSTER.length]||ROSTER[0];
       LOBBY_MESH[f.id]=buildCharacter(Object.assign({},base,{h:1.02,g:1.0}));
     }
-    drawCharacter(LOBBY_MESH[f.id], x, 0.72, z, G.showA+0.42, Math.sin(G.t*1.6+i)*0.45, 0, 0);
+    drawCharacter(LOBBY_MESH[f.id], x, 0, z, G.showA+0.42, Math.sin(G.t*1.6+i)*0.45, 0, 0);
     const p=project(x,1.62,z);
     const id='ln'+i; live[id]=1;
     let el=document.getElementById(id);
@@ -4262,7 +4237,7 @@ function netBegin(m){
     player.char={mesh:mm,h:1.60,skin:mm.skin,speed:base.speed||1};
   }
   G.mode='play'; G.phase='count'; G.ct=COUNT_TIME; G.hunt=m.hunt||HUNT_TIME;
-  G.detect=0; G.shake=0; G.shots=3; G.caught=0; G.flash=0;
+  G.detect=0; G.shake=0; G.shots=0; G.caught=0; G.flash=0;
   G.pingT=PING_EVERY; G.pingFlash=0; G.aimTarget=null;
   kids.length=0;
   player.dis=null; player.disT=0; player.wob=0; player.tgt=null; player.v=0;
@@ -4324,10 +4299,9 @@ function netEnd(seekerWon){
 /* the seeker taps a shape: the host decides whether it was really a person */
 function netClaim(p){
   if(G.role!=='seeker'||!p) return;
-  if(Math.hypot(p.x-player.x,p.z-player.z)>3.2){ G.shots--; flashMsg('قرب منه أكتر · فاضل '+ar(Math.max(0,G.shots))); return; }
+  if(Math.hypot(p.x-player.x,p.z-player.z)>3.2){ flashMsg('قرب منه أكتر'); return; }
   if(NET.host) hostCatch(NET.id, p.pid);
   else send(null,{k:'c',id:p.pid});
-  if(G.shots<=0) flashMsg('خلصت طلقاتك');
 }
 function hostCatch(byId,targetId){
   if(!NET.host||NET.over) return;
@@ -4443,13 +4417,108 @@ function netCopyBox(id){
     nmsg('اتنسخ · ابعته في واتساب أو تليجرام');
   }catch(e){ nmsg('انسخه بإيدك'); }
 }
+
+/* ---------------- open rooms registry ----------------
+   A small Worker + Durable Object keeps the list of open rooms: register a code, list the live
+   ones, drop it when the host leaves. PeerJS still carries the game itself; this only says who
+   has a room open. If the registry is down the list says so quietly and the manual code flow
+   carries on untouched. */
+const REG={base:'https://ghomayda-rooms.mahmoudalrfay62.workers.dev',
+           api:null, code:null, name:'لاعب', players:1, pollT:0, beatT:0, busy:false, last:null};
+REG.api={list:REG.base+'/api/rooms', register:REG.base+'/api/rooms', beat:REG.base+'/api/rooms',
+         drop:REG.base+'/api/rooms/leave'};
+function regEl(){ return document.getElementById('roomsList'); }
+function regSay(t){
+  const box=regEl(); if(!box) return;
+  box.innerHTML='<div class="rEmpty">'+t+'</div>';
+}
+function regAvail(){ return !!(REG.api && REG.api.list); }
+async function regCall(kind,payload,keepalive){
+  if(!REG.api || !REG.api[kind]) return null;
+  const ctl=(typeof AbortController!=='undefined')?new AbortController():null;
+  const timer=ctl?setTimeout(()=>{ try{ctl.abort();}catch(e){} },6000):0;
+  try{
+    const opt = (kind==='list')
+      ? {method:'GET'}
+      : {method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify(payload||{})};
+    if(ctl) opt.signal=ctl.signal;
+    if(keepalive) opt.keepalive=true;
+    const r=await fetch(REG.api[kind], opt);
+    if(timer) clearTimeout(timer);
+    if(!r.ok) return null;                    /* 429/500: treat as unavailable, never as empty */
+    const j=await r.json();
+    if(!j || j.ok===false) return null;
+    return j;
+  }catch(e){ if(timer) clearTimeout(timer); return null; }
+}
+function regRender(rooms){
+  const box=regEl(); if(!box) return;
+  const list=Array.isArray(rooms)?rooms:[];
+  if(!list.length){ box.innerHTML='<div class="rEmpty">مفيش غرف مفتوحة دلوقتي</div>'; return; }
+  let html='';
+  for(const g of list){
+    const code=String(g.code||'').replace(/\D/g,'').slice(0,8);
+    if(code.length<4) continue;
+    const n=Math.max(1,Math.min(99,parseInt(g.players,10)||1));
+    const mine=(code===REG.code);
+    html+='<div class="rRow"><span class="rCode">'+code+'</span>'+
+          '<span class="rN">'+ar(n)+' لاعب'+(mine?' · غرفتك':'')+'</span>'+
+          (mine?'<span class="rGo" style="opacity:.45">مفتوحة</span>'
+               :'<button class="rGo" data-code="'+code+'">ادخل</button>')+'</div>';
+  }
+  box.innerHTML=html||'<div class="rEmpty">مفيش غرف مفتوحة دلوقتي</div>';
+  for(const b of box.querySelectorAll('.rGo[data-code]')){
+    b.addEventListener('click',async()=>{
+      const code=b.getAttribute('data-code');
+      try{ nmsg('بدخل الغرفة...'); await netRoomJoin(code); nmsg('دخلت · مستني صاحب الغرفة يبدأ'); netLobby(); }
+      catch(e){ nmsg('مشكلة: '+e.message); }
+    });
+  }
+}
+async function regPoll(){
+  if(!regAvail()){ regSay('القايمة مش متاحة دلوقتي'); return; }
+  if(REG.busy) return;
+  REG.busy=true;
+  const res=await regCall('list');
+  REG.busy=false;
+  if(res===null){ regSay('القايمة مش متاحة دلوقتي'); return; }
+  regRender(res.rooms);
+}
+function regRegister(code){
+  REG.code=String(code||''); REG.players=1;
+  if(!regAvail()) return;
+  regCall('register',{code:REG.code,name:REG.name,players:REG.players});
+  if(REG.beatT) clearInterval(REG.beatT);
+  REG.beatT=setInterval(()=>regBeat(),5000);   /* the registry drops a room after 30 s of silence */
+}
+function regBeat(){
+  if(!regAvail()||!REG.code) return;
+  REG.players=1+((typeof NET!=='undefined'&&NET.peers)?NET.peers.length:0);
+  regCall('beat',{code:REG.code,name:REG.name,players:REG.players});
+}
+function regUnregister(){
+  if(REG.beatT){ clearInterval(REG.beatT); REG.beatT=0; }
+  if(!REG.code) return;
+  const code=REG.code; REG.code=null;
+  if(!regAvail()) return;
+  /* keepalive so the drop still leaves when the page is closing; a JSON beacon would need a
+     CORS preflight, which sendBeacon cannot do, so it silently never arrived */
+  regCall('drop',{code:code},true);
+}
+if(typeof window!=='undefined'){
+  window.addEventListener('beforeunload',()=>{ regUnregister(); });
+  window.addEventListener('pagehide',()=>{ regUnregister(); });
+}
+
 (function netUI(){
   const el=id=>document.getElementById(id);
   const btn=el('netBtn'), ov=el('net');
   if(!btn||!ov) return;
-  const open=()=>{ ov.classList.add('on'); netLobby(); };
+  const open=()=>{ ov.classList.add('on'); netLobby();
+    regPoll(); if(REG.pollT) clearInterval(REG.pollT); REG.pollT=setInterval(regPoll,5000); };
   btn.addEventListener('click',open);
-  el('netClose').addEventListener('click',()=>{ ov.classList.remove('on'); });
+  el('netClose').addEventListener('click',()=>{ ov.classList.remove('on');
+    if(REG.pollT){ clearInterval(REG.pollT); REG.pollT=0; } });
   const tabH=el('tabHost'), tabJ=el('tabJoin');
   tabH.addEventListener('click',()=>{
     tabH.classList.add('on'); tabJ.classList.remove('on');
@@ -4482,6 +4551,7 @@ function netCopyBox(id){
       netLobby();
     }catch(e){ nmsg('مشكلة: '+e.message); }
   });
+  const rrf=el('roomsRefresh'); if(rrf) rrf.addEventListener('click',()=>{ regPoll(); });
   el('netCopy').addEventListener('click',()=>netCopyBox('netOffer'));
   el('netCopy2').addEventListener('click',()=>netCopyBox('netOut'));
   el('netTake').addEventListener('click',async()=>{

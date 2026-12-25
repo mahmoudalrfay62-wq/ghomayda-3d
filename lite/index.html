@@ -265,6 +265,434 @@
   padding:5px 12px;border-radius:999px;background:#1d3b2ecc;border:1px solid #63d3b0aa;color:#d8fff2;
   font-size:13px;font-weight:600;white-space:nowrap;}
 </style>
+<style id="skin">
+/* ================= candy skin (Fall Guys build) =================
+   thick white rims, a solid black offset shadow, candy gradients, big radii, a
+   shine across the top of every surface, and a press that shoves the button into
+   its own shadow. every screen keeps its ids and its layout; only the look moves. */
+:root{
+  --ink:#1a1a2e; --paper:#fffdf6;
+  --pink:#ff5096; --pink2:#e03a7c;
+  --cyan:#4ac8f5; --cyan2:#2fb3e4;
+  --purple:#9b59b6; --purple2:#7d43a0;
+  --lemon:#ffd93d; --lemon2:#f2c11f;
+  --mint:#4cd964; --mint2:#2fbf4c;
+  --coral:#ff6b6b; --sky:#7ee0ff;
+  --sh:5px 5px 0 #000;
+}
+html,body{background:#64d4ff}
+body{color:var(--ink)}
+
+/* ---------- one button language ---------- */
+.btn,.big,.eb,.startMinor button,.arrow,.pill,.mapPill,#play,#quitBtn,#micBtn,#chatBtn,#micFix,#sndBtn{
+  font-family:inherit !important; font-weight:900 !important;
+  border:4px solid #fff !important;
+  box-shadow:var(--sh) !important;
+  border-radius:18px !important;
+  color:var(--ink) !important;
+  text-shadow:none !important;
+  background:linear-gradient(180deg,var(--sky),var(--cyan)) !important;
+  position:relative; overflow:hidden;
+}
+.btn::after,.big::after,.eb::after,.startMinor button::after,.pill::after,.mapPill::after,#play::after,#quitBtn::after,#micBtn::after,#chatBtn::after{
+  content:""; position:absolute; left:6%; right:6%; top:4px; height:38%; border-radius:999px;
+  background:linear-gradient(180deg,#ffffffb0,#ffffff10); pointer-events:none;
+}
+.btn:active,.big:active,.eb:active,.startMinor button:active,.arrow:active,.pill:active,.mapPill:active,
+#play:active,#quitBtn:active,#micBtn:active,#chatBtn:active,#micFix:active,#sndBtn:active{
+  transform:translate(3px,3px) !important; box-shadow:2px 2px 0 #000 !important;
+}
+#play{background:linear-gradient(180deg,#ff8fbe,var(--pink)) !important;color:#fff !important;
+  font-size:20px !important;padding:14px 20px !important;border-radius:22px !important;
+  text-shadow:0 2px 0 #b3245c !important}
+.startMinor button{background:linear-gradient(180deg,#ffe98f,var(--lemon)) !important;font-size:14px !important;padding:11px 10px !important}
+.arrow{width:50px !important;height:50px !important;border-radius:50% !important;
+  background:linear-gradient(180deg,#fff,#e8f6ff) !important;font-size:22px !important;color:var(--ink) !important;
+  display:flex;align-items:center;justify-content:center}
+#quitBtn{background:linear-gradient(180deg,#ffb3ae,var(--coral)) !important;color:#fff !important;
+  padding:8px 14px !important;font-size:12px !important;border-radius:14px !important}
+
+/* ---------- panels: cards you could pick up ---------- */
+#card,#ctrlCol,.endCard,.chatCard,#settings .setRow,#net{
+  background:linear-gradient(180deg,#fffdf6,#ffeec9) !important;
+  border:5px solid #fff !important; border-radius:26px !important;
+  box-shadow:7px 7px 0 #000,0 0 0 1px #00000018 inset !important;
+  color:var(--ink) !important;
+}
+#card{backdrop-filter:none !important}
+#ctrlCol{padding:12px 12px 14px !important;gap:9px !important}
+#cName{font-size:24px !important;font-weight:900 !important;color:var(--ink) !important}
+#cLine{color:#4a4560 !important;opacity:1 !important;font-weight:600 !important}
+#cTrait{color:var(--pink2) !important;font-weight:800 !important;opacity:1 !important}
+
+/* title: a sticker with an outline, the way a kids' game names itself */
+.title{font-size:26px !important;font-weight:900 !important;color:#fff !important;
+  -webkit-text-stroke:5px var(--ink); paint-order:stroke fill;
+  text-shadow:0 5px 0 #00000055 !important; letter-spacing:.5px !important; transform:rotate(-2deg)}
+.title span{color:var(--lemon) !important;-webkit-text-stroke:5px var(--ink)}
+.sub{color:var(--ink) !important;opacity:1 !important;font-weight:800 !important;
+  background:var(--lemon) !important;display:inline-block;padding:4px 12px;border-radius:999px;
+  border:3px solid #fff;box-shadow:3px 3px 0 #000;margin-top:6px}
+
+/* map picker: ten little cards, five across, two rows */
+#mapRow{gap:5px !important}
+#mapLbl{color:var(--ink) !important;opacity:1 !important;font-weight:900 !important;font-size:11px !important;
+  background:#fff;border:3px solid #fff;box-shadow:3px 3px 0 #000;border-radius:999px;padding:2px 10px}
+#mapPills{display:grid !important;grid-template-columns:repeat(5,1fr) !important;gap:5px !important;width:100%}
+.mapPill{font-size:9.5px !important;padding:6px 2px !important;border-radius:12px !important;
+  border-width:3px !important;box-shadow:3px 3px 0 #000 !important;line-height:1.25 !important;
+  background:linear-gradient(180deg,#fff,#e9f7ff) !important;white-space:normal !important;text-align:center}
+.mapPill.on{background:linear-gradient(180deg,#ff9dc4,var(--pink)) !important;color:#fff !important;
+  text-shadow:0 1px 0 #a3245a !important;transform:translate(1px,1px);box-shadow:2px 2px 0 #000 !important}
+
+/* role pills */
+#roleRow{gap:7px !important}
+.pill{padding:8px 12px !important;border-radius:14px !important;border-width:3px !important;
+  box-shadow:3px 3px 0 #000 !important;font-size:12px !important;
+  background:linear-gradient(180deg,#fff,#e9f7ff) !important}
+.pill.on{background:linear-gradient(180deg,#9cf5b4,var(--mint)) !important;color:#0d3a18 !important;
+  transform:translate(1px,1px);box-shadow:2px 2px 0 #000 !important}
+#credit{opacity:.5 !important;color:#3a3450 !important}
+
+/* ---------- in-round hud: bright chips with dark letters ---------- */
+#timer,#eyeWrap,#teamWrap,#micStatHud,#msg,#stateLbl{
+  background:var(--paper) !important;color:var(--ink) !important;
+  border:4px solid #fff !important;border-radius:16px !important;
+  box-shadow:4px 4px 0 #000 !important;text-shadow:none !important;
+  font-weight:900 !important;
+}
+#timer{font-size:18px !important;padding:5px 18px !important;min-width:92px !important;color:var(--ink) !important}
+#timer.hunt{background:linear-gradient(180deg,#ffd0cc,var(--coral)) !important;color:#fff !important;
+  text-shadow:0 2px 0 #9c2b2b !important;border-color:#fff !important}
+#stateLbl{font-size:12px !important;padding:3px 12px !important;border-width:3px !important;box-shadow:3px 3px 0 #000 !important;
+  background:var(--lemon) !important;margin-top:22px !important}
+#eyeWrap{width:126px !important;padding:7px 9px 8px !important;border-width:3px !important}
+#eyeLbl,#eyeLbl b{color:var(--ink) !important;font-weight:900 !important;opacity:1 !important}
+#eyeBar{background:#e7e3d6 !important;border:2px solid var(--ink) !important;box-shadow:none !important;height:11px !important}
+#eyeFill{background:linear-gradient(90deg,var(--mint),var(--lemon) 55%,var(--coral)) !important;border-radius:5px !important}
+#eyeWrap.alarm{border-color:#fff !important;box-shadow:4px 4px 0 #000,0 0 0 4px #ff5d5d88 !important}
+#teamWrap{font-size:11px !important;font-weight:800 !important;border-width:3px !important}
+#teamWrap i{width:9px !important;height:9px !important;background:var(--cyan) !important;border:2px solid var(--ink)}
+#teamWrap i.out{background:#d9d3c4 !important}
+#msg{font-size:13px !important;font-weight:800 !important;padding:7px 14px !important}
+#hint{color:#fff !important;font-weight:900 !important;text-shadow:0 2px 0 #000,0 0 10px #000a !important}
+#micStatHud{color:var(--ink) !important;border-color:#fff !important}
+#stamWrap{background:#ffffff55 !important;border:3px solid #fff !important;box-shadow:3px 3px 0 #000;height:10px !important;border-radius:999px !important}
+#stam{background:linear-gradient(90deg,var(--mint),var(--cyan)) !important;border-radius:999px !important}
+
+/* the thumb stick and the round action buttons */
+#stick{background:#ffffff44 !important;border:4px solid #fff !important;box-shadow:4px 4px 0 #000 !important}
+#knob{background:linear-gradient(180deg,#ffe98f,var(--lemon)) !important;border:4px solid #fff !important;
+  box-shadow:3px 3px 0 #000 !important}
+.ab{border:4px solid #fff !important;border-radius:50% !important;box-shadow:4px 4px 0 #000 !important;
+  background:linear-gradient(180deg,#fff,#e9f7ff) !important;color:var(--ink) !important;
+  font-weight:900 !important;text-shadow:none !important;overflow:visible !important}
+.ab small{color:#5a5470 !important;font-weight:700 !important;opacity:1 !important}
+.ab.on{background:linear-gradient(180deg,#9cf5b4,var(--mint)) !important;color:#0d3a18 !important;
+  transform:translate(2px,2px) !important;box-shadow:2px 2px 0 #000 !important}
+#bDis{background:linear-gradient(180deg,#ffe98f,var(--lemon)) !important;color:var(--ink) !important;border-color:#fff !important}
+#bDis.on{background:linear-gradient(180deg,#ffb3ae,var(--coral)) !important;color:#fff !important}
+#bDis.cant{opacity:.5 !important}
+#bJump{background:linear-gradient(180deg,#c9f0ff,var(--cyan)) !important}
+#bRun{background:linear-gradient(180deg,#ffd6e6,var(--pink)) !important;color:#fff !important}
+#bRun.on{background:linear-gradient(180deg,#ff9dc4,var(--pink)) !important}
+#bShoot{background:linear-gradient(180deg,#ffb3ae,var(--coral)) !important;color:#fff !important;border-color:#fff !important}
+#micBtn,#chatBtn{width:52px !important;height:52px !important;border-radius:50% !important;
+  background:linear-gradient(180deg,#fff,#e9f7ff) !important;color:var(--ink) !important}
+#micBtn.on{background:linear-gradient(180deg,#9cf5b4,var(--mint)) !important;border-color:#fff !important;
+  box-shadow:4px 4px 0 #000,0 0 0 4px #4cd96455 !important}
+#micBtn.off{background:linear-gradient(180deg,#ffd0cc,var(--coral)) !important;color:#fff !important;opacity:1 !important}
+#micFix{background:linear-gradient(180deg,#ffb3ae,var(--coral)) !important;color:#fff !important}
+#sndBtn{background:linear-gradient(180deg,#ffe98f,var(--lemon)) !important}
+#micStat{background:#fff !important;color:var(--ink) !important;border:3px solid #fff !important;
+  box-shadow:3px 3px 0 #000;border-radius:12px;font-weight:700}
+#cross span{background:#fff !important;box-shadow:0 0 0 3px var(--ink) !important}
+#cross.hot span{background:var(--coral) !important;box-shadow:0 0 0 3px var(--ink) !important}
+#lobbyNames .ln{background:var(--paper) !important;color:var(--ink) !important;border:3px solid #fff !important;
+  box-shadow:3px 3px 0 #000 !important;font-weight:900 !important}
+
+/* ---------- overlays: pause, settings, chat, online, end of round ---------- */
+.ov{background:#1a1a2ed0 !important;backdrop-filter:blur(5px) !important}
+.ov h2{color:#fff !important;font-size:30px !important;font-weight:900 !important;
+  -webkit-text-stroke:5px var(--ink);paint-order:stroke fill;text-shadow:0 5px 0 #00000055 !important}
+.ov p{color:#fff !important;opacity:.95 !important;font-weight:700 !important}
+.ov button{border-radius:20px !important;border:4px solid #fff !important;box-shadow:var(--sh) !important;
+  background:linear-gradient(180deg,#ff8fbe,var(--pink)) !important;color:#fff !important;font-weight:900 !important;
+  text-shadow:0 2px 0 #b3245c !important}
+.endCard{padding:22px 22px 18px !important}
+.endBadge{font-size:52px !important;filter:drop-shadow(0 6px 0 #0006) !important}
+.endCard h2{color:var(--ink) !important;font-size:28px !important;-webkit-text-stroke:0 !important;text-shadow:none !important}
+.endCard p{color:#4a4560 !important;opacity:1 !important}
+.endStats .st{background:#fff !important;border:3px solid #fff !important;border-radius:18px !important;
+  box-shadow:4px 4px 0 #000 !important}
+.endStats .st b{color:var(--pink2) !important;font-size:19px !important}
+.endStats .st span{color:#5a5470 !important;opacity:1 !important;font-weight:700 !important}
+.eb{font-size:15px !important;padding:13px 18px !important}
+.ov .ebMain{background:linear-gradient(180deg,#ff8fbe,var(--pink)) !important;color:#fff !important;text-shadow:0 2px 0 #b3245c !important}
+.ov .ebGhost{background:linear-gradient(180deg,#fff,#e9f7ff) !important;color:var(--ink) !important;text-shadow:none !important;
+  border:4px solid #fff !important}
+.eb#changeMap{background:linear-gradient(180deg,#ffe98f,var(--lemon)) !important;color:var(--ink) !important;text-shadow:none !important}
+
+/* pause menu */
+#pause .big{font-size:17px !important;padding:16px 18px !important;border-radius:20px !important;
+  background:linear-gradient(180deg,#9cf5b4,var(--mint)) !important;color:#0d3a18 !important}
+#pause .big.alt{background:linear-gradient(180deg,#fff,#e9f7ff) !important;color:var(--ink) !important;border:4px solid #fff !important}
+.pauseCol{width:min(80vw,320px) !important;gap:12px !important}
+
+/* settings */
+#settings .setRow{width:290px !important;padding:10px 14px !important;border-radius:18px !important;
+  border-width:4px !important;box-shadow:4px 4px 0 #000 !important;font-weight:800 !important;color:var(--ink) !important}
+#settings .setRow b{color:var(--pink2) !important;font-weight:900 !important}
+#settings input[type=range]{accent-color:var(--pink) !important}
+
+/* chat */
+.chatCard{background:linear-gradient(180deg,#fffdf6,#ffeec9) !important}
+.chatHead b{color:var(--ink) !important;font-size:17px !important;font-weight:900 !important}
+.ov .chatCard .chatHead button{background:linear-gradient(180deg,#ffb3ae,var(--coral)) !important;color:#fff !important;
+  border:3px solid #fff !important;box-shadow:3px 3px 0 #000 !important;width:34px !important;height:34px !important}
+.chatLog .cm{background:#fff !important;color:var(--ink) !important;border:2px solid #fff !important;
+  border-radius:12px !important;box-shadow:2px 2px 0 #00000022 !important;font-weight:600}
+.chatLog .cm.mine{background:linear-gradient(180deg,#fff0b8,#ffe27a) !important}
+.chatLog .cm b{color:var(--pink2) !important}
+.chatLog .cm.empty{color:#8a8399 !important;background:none !important;box-shadow:none !important}
+.chatRow input{border:3px solid #fff !important;box-shadow:3px 3px 0 #000 !important;border-radius:14px !important;
+  background:#fff !important;color:var(--ink) !important;font-weight:700 !important}
+.chatRow button{background:linear-gradient(180deg,#ff8fbe,var(--pink)) !important;color:#fff !important;
+  border:3px solid #fff !important;box-shadow:3px 3px 0 #000 !important;border-radius:14px !important;font-weight:900 !important}
+
+/* online panel */
+#net{background:linear-gradient(180deg,#fffdf6,#ffeec9) !important;color:var(--ink) !important;
+  border-radius:26px !important;padding:14px 16px !important}
+#net h2{color:var(--ink) !important;-webkit-text-stroke:0 !important;text-shadow:none !important;font-size:24px !important}
+#net .nsub{color:#4a4560 !important;opacity:1 !important;font-weight:700 !important}
+#netTabs .pill{font-size:13px !important;padding:9px 16px !important}
+#roomCode{color:var(--pink2) !important;text-shadow:none !important;font-weight:900 !important}
+.roomIn{border:4px solid #fff !important;box-shadow:4px 4px 0 #000 !important;background:#fff !important;color:var(--ink) !important}
+#net .npeer{background:linear-gradient(180deg,#c9f0ff,var(--sky)) !important;border:3px solid #fff !important;
+  box-shadow:3px 3px 0 #000 !important;color:var(--ink) !important;font-weight:800 !important;border-radius:12px !important}
+#netMsg{color:var(--pink2) !important;font-weight:900 !important}
+#netManual summary{color:var(--ink) !important;opacity:1 !important;font-weight:800 !important}
+#net textarea{background:#fff !important;color:var(--ink) !important;border:3px solid #fff !important;
+  box-shadow:3px 3px 0 #000 !important;border-radius:12px !important}
+#net .btn{font-size:14px !important;padding:10px 18px !important}
+#net #netStartBtn{background:linear-gradient(180deg,#ff8fbe,var(--pink)) !important;color:#fff !important}
+#net #netClose{background:linear-gradient(180deg,#fff,#e9f7ff) !important}
+
+/* misc */
+#loading{background:#64d4ff !important;color:var(--ink) !important;font-weight:900 !important;font-size:16px !important}
+.dot{background:#00000022 !important;width:8px !important;height:8px !important}
+.dot.on{background:var(--pink) !important;width:22px !important;box-shadow:0 2px 0 #00000033}
+#disChip{background:var(--mint) !important;color:#0d3a18 !important;border:3px solid #fff !important;
+  box-shadow:3px 3px 0 #000 !important;font-weight:900 !important}
+
+
+/* ---------- fit pass: the select column must live inside a 390 px tall view ---------- */
+#credit{display:none !important}
+#ctrlCol{padding:10px 10px 12px !important;gap:7px !important;border-width:4px !important;width:250px !important}
+#mapPills{gap:4px !important}
+.mapPill{font-size:9px !important;padding:4px 1px !important;border-width:2.5px !important;box-shadow:2px 2px 0 #000 !important;border-radius:10px !important}
+.mapPill.on{box-shadow:1px 1px 0 #000 !important}
+#mapLbl{font-size:10px !important;padding:1px 8px !important;border-width:2.5px !important}
+#roleRow .pill{font-size:11px !important;padding:6px 9px !important;border-width:2.5px !important;box-shadow:2px 2px 0 #000 !important}
+.arrow{width:38px !important;height:38px !important;font-size:17px !important;border-width:3px !important;box-shadow:3px 3px 0 #000 !important}
+#play{font-size:17px !important;padding:10px 14px !important;border-radius:18px !important;border-width:3px !important}
+.startMinor{gap:7px !important}
+.startMinor button{font-size:12px !important;padding:8px 6px !important;border-width:3px !important;box-shadow:3px 3px 0 #000 !important;border-radius:14px !important}
+#card{max-width:46% !important;padding:10px 13px !important;border-width:4px !important;box-shadow:5px 5px 0 #000 !important}
+#cName{font-size:21px !important}
+#cLine{font-size:12px !important;line-height:1.45 !important}
+#cTrait{font-size:10.5px !important;margin-top:5px !important}
+.title{font-size:22px !important;-webkit-text-stroke:4px var(--ink) !important}
+.title span{-webkit-text-stroke:4px var(--ink) !important}
+.sub{font-size:11px !important;padding:3px 10px !important;border-width:2.5px !important}
+#selTop{padding:10px 14px 0 !important}
+#selBottom{padding:0 12px 10px !important;gap:10px !important}
+
+/* ---------- second pass: shapes and fit ---------- */
+#stick{border-radius:50% !important;box-shadow:4px 4px 0 #000 !important}
+#quitBtn{font-size:11px !important;padding:5px 10px !important;border-width:3px !important;
+  border-radius:12px !important;box-shadow:3px 3px 0 #000 !important;max-width:34vw !important}
+#hint{font-size:11px !important;max-width:64vw !important;margin:0 auto !important;line-height:1.5 !important;
+  font-weight:800 !important;white-space:normal !important}
+#timer{min-width:0 !important;font-size:17px !important}
+#card{overflow:hidden !important}
+#cLine{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+#cTrait{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+/* the online panel: everything at one pitch, with the second and third actions in other colours */
+#net{gap:7px !important;max-height:88vh !important;padding:12px 14px !important}
+#net h2{font-size:20px !important;margin:0 !important}
+#netTabs{gap:8px !important;margin:0 !important}
+#netTabs .pill{background:linear-gradient(180deg,#fff,#e9f7ff) !important;color:var(--ink) !important;font-size:12px !important}
+#netTabs .pill.on{background:linear-gradient(180deg,#9cf5b4,var(--mint)) !important;color:#0d3a18 !important}
+#netHost,#netJoin{display:flex;flex-direction:column;align-items:center;gap:6px}
+#net .btn{font-size:13px !important;padding:9px 16px !important;border-width:3px !important;border-radius:16px !important;
+  box-shadow:3px 3px 0 #000 !important;margin:0 !important}
+#netMake{background:linear-gradient(180deg,#ff8fbe,var(--pink)) !important;color:#fff !important}
+#netCopyCode,#netCopy,#netCopy2{background:linear-gradient(180deg,#c9f0ff,var(--cyan)) !important;color:var(--ink) !important}
+#netStartBtn{background:linear-gradient(180deg,#9cf5b4,var(--mint)) !important;color:#0d3a18 !important}
+#netStartBtn:disabled{filter:grayscale(.5) brightness(1.05) !important}
+#netGo{background:linear-gradient(180deg,#ff8fbe,var(--pink)) !important;color:#fff !important}
+#netClose{background:linear-gradient(180deg,#fff,#e9f7ff) !important;color:var(--ink) !important}
+#roomCode{font-size:34px !important;letter-spacing:8px !important}
+.roomIn{width:200px !important;font-size:24px !important;padding:8px 10px !important;letter-spacing:8px !important}
+#net .nsub{font-size:11px !important;line-height:1.4 !important;max-width:300px !important}
+.chatBox{margin-top:4px !important;padding-top:6px !important}
+#chatLogLobby{max-height:70px !important}
+#netMsg{min-height:0 !important;font-size:11px !important}
+#micStat{font-size:10.5px !important;padding:5px 8px !important}
+#netManual summary{font-size:11px !important;padding:4px !important}
+.endCard{padding:18px 16px 14px !important;width:min(520px,80vw) !important}
+.endCard h2{font-size:25px !important}
+.endCard p{font-size:12px !important;line-height:1.5 !important;margin-bottom:10px !important}
+.endStats{gap:7px !important;margin-bottom:12px !important}
+.endStats .st{padding:7px 4px !important}
+.endBtns{gap:7px !important}
+.eb{font-size:13.5px !important;padding:11px 14px !important;border-width:3px !important;box-shadow:3px 3px 0 #000 !important}
+.endBadge{font-size:40px !important}
+
+/* ---------- third pass: the sticker title and a card that cannot spill ---------- */
+.title,.title span{-webkit-text-stroke:0 !important;paint-order:normal !important;
+  text-shadow:2px 2px 0 #1a1a2e,-2px 2px 0 #1a1a2e,2px -2px 0 #1a1a2e,-2px -2px 0 #1a1a2e,
+    0 3px 0 #1a1a2e,0 7px 0 #00000038 !important}
+.title{color:#fff !important;font-size:24px !important;letter-spacing:0 !important;transform:rotate(-1.5deg)}
+.title span{color:var(--lemon) !important}
+#pause h2,#settings h2{-webkit-text-stroke:0 !important;
+  text-shadow:2px 2px 0 #1a1a2e,-2px 2px 0 #1a1a2e,2px -2px 0 #1a1a2e,-2px -2px 0 #1a1a2e,0 6px 0 #00000038 !important}
+.endCard h2{color:var(--ink) !important;text-shadow:none !important;-webkit-text-stroke:0 !important;font-weight:900 !important}
+.ov{z-index:1200 !important}
+#card{max-height:112px !important;overflow:hidden !important;padding:8px 11px !important}
+#cName{font-size:18px !important;line-height:1.1 !important}
+#cLine{font-size:11px !important;line-height:1.35 !important;-webkit-line-clamp:2 !important}
+#cTrait{font-size:10px !important;margin-top:4px !important}
+#card::before{content:"";position:absolute;left:0;right:0;bottom:0;height:18px;
+  background:linear-gradient(180deg,#ffeec900,#ffeec9);pointer-events:none}
+
+<style id="skin4">
+/* ---------- fourth pass: the game is rotated, so vw/vh are the phone's, not the stage's.
+   every overlay is sized against #game instead. ---------- */
+#net{width:74% !important;max-width:74% !important;max-height:88% !important;overflow:auto !important;
+  align-items:center !important;padding:10px 12px !important}
+#net textarea{width:100% !important;max-width:100% !important;box-sizing:border-box !important}
+#net .nrow{flex-wrap:wrap !important;justify-content:center !important;gap:6px !important}
+#net #roomCode{font-size:28px !important;letter-spacing:6px !important}
+.chatCard{width:62% !important;max-width:62% !important;max-height:88% !important}
+.endCard{width:58% !important;max-width:58% !important}
+.pauseCol{width:38% !important;max-width:38% !important}
+#settings .setRow{width:52% !important;max-width:52% !important}
+#settings .setRow span{width:40% !important}
+#netManual{width:100% !important}
+
+/* ---------- the online sheet: full stage, two columns, nothing cut ---------- */
+#net.ov{inset:0 !important;width:auto !important;max-width:none !important;max-height:none !important;
+  overflow:auto !important;padding:10px 18px !important;gap:7px !important;
+  background:linear-gradient(180deg,#fffdf6f5,#ffeec9fa) !important;backdrop-filter:blur(7px) !important}
+#net.ov.on{display:grid !important;grid-template-columns:1fr 1fr;grid-auto-rows:min-content;
+  align-content:start;align-items:start}
+#net h2{grid-column:1/-1;grid-row:1;justify-self:center;color:var(--ink) !important;text-shadow:none !important}
+#netTabs{grid-column:1/-1;grid-row:2;justify-self:center;margin-bottom:2px !important}
+#netHost,#netJoin{grid-column:1;grid-row:3/span 2;justify-self:center;align-self:start;gap:5px !important}
+.chatBox{grid-column:2;grid-row:3/span 2;align-self:start;margin:0 !important;padding:0 !important;border:none !important}
+#micStat{grid-column:1/-1;grid-row:5;justify-self:center;max-width:88% !important}
+#netMsg{grid-column:1/-1;grid-row:6;justify-self:center}
+#netManual{grid-column:1/-1;grid-row:7;justify-self:center;width:auto !important}
+#netClose{grid-column:1/-1;grid-row:8;justify-self:center}
+#chatLogLobby{max-height:96px !important}
+
+/* ---------- sixth pass: shave the online sheet down until it fits the stage ---------- */
+#net.ov{padding:6px 14px !important;gap:5px !important}
+#net h2{font-size:17px !important;line-height:1.1 !important}
+#netTabs .pill{font-size:11px !important;padding:6px 12px !important;border-width:2.5px !important;box-shadow:2px 2px 0 #000 !important}
+#netHost,#netJoin{gap:3px !important}
+#net #roomCode{font-size:22px !important;letter-spacing:5px !important;margin:0 !important}
+#net .nsub{font-size:10px !important;line-height:1.3 !important;margin:0 !important}
+#net .btn{font-size:12px !important;padding:7px 13px !important;border-radius:14px !important;box-shadow:2px 2px 0 #000 !important}
+#netList .nsub,#netList .npeer{font-size:10px !important;padding:2px 8px !important}
+#micStat{font-size:9.5px !important;padding:3px 7px !important;line-height:1.3 !important}
+#netMsg{font-size:10px !important}
+#netManual summary{font-size:10px !important}
+.chatBox{max-height:132px !important;overflow:hidden !important}
+#chatLogLobby{max-height:40px !important;font-size:11px !important}
+.chatRow input{font-size:12px !important;padding:6px 9px !important}
+.chatRow button{font-size:12px !important;padding:0 12px !important}
+
+
+/* ---------- fourth pass: hud corner layout, nothing overlaps ---------- */
+#quitBtn,#stick,#micBtn,#chatBtn,#micStatHud{position:absolute !important}
+#moveBtns,#actBtns{display:contents !important}
+#bCrouch,#bJump,#bRun,#bDis,#bShoot{position:absolute !important;margin:0 !important;float:none !important}
+#stick{left:18px !important;bottom:16px !important;top:auto !important;right:auto !important;width:116px !important;height:116px !important}
+#bJump{right:20px !important;bottom:96px !important;left:auto !important;top:auto !important;width:86px !important;height:86px !important;font-size:14px !important}
+#bShoot{right:118px !important;bottom:96px !important;left:auto !important;top:auto !important;width:74px !important;height:74px !important}
+#bDis{right:118px !important;bottom:12px !important;left:auto !important;top:auto !important;width:74px !important;height:74px !important}
+#bRun{right:20px !important;bottom:12px !important;left:auto !important;top:auto !important;width:64px !important;height:64px !important}
+#bCrouch{right:204px !important;bottom:12px !important;left:auto !important;top:auto !important;width:64px !important;height:64px !important}
+#quitBtn{left:10px !important;top:64px !important;right:auto !important;bottom:auto !important;max-width:150px !important;z-index:1200 !important}
+#teamWrap{left:10px !important;top:8px !important;right:auto !important}
+
+
+/* ---------- seventh pass: hud corner, nothing overlaps ---------- */
+#quitBtn,#stick,#micBtn,#chatBtn,#micStatHud{position:absolute !important}
+#moveBtns,#actBtns{display:contents !important}
+#bCrouch,#bJump,#bRun,#bDis,#bShoot{position:absolute !important;margin:0 !important;float:none !important}
+#stick{left:18px !important;bottom:16px !important;top:auto !important;right:auto !important;width:116px !important;height:116px !important}
+#bJump{right:20px !important;bottom:96px !important;left:auto !important;top:auto !important;width:86px !important;height:86px !important;font-size:14px !important}
+#bShoot{right:118px !important;bottom:96px !important;left:auto !important;top:auto !important;width:74px !important;height:74px !important}
+#bDis{right:118px !important;bottom:12px !important;left:auto !important;top:auto !important;width:74px !important;height:74px !important}
+#bRun{right:20px !important;bottom:12px !important;left:auto !important;top:auto !important;width:64px !important;height:64px !important}
+#bCrouch{right:204px !important;bottom:12px !important;left:auto !important;top:auto !important;width:64px !important;height:64px !important}
+#quitBtn{left:10px !important;top:64px !important;right:auto !important;bottom:auto !important;max-width:150px !important;z-index:1200 !important}
+#teamWrap{left:10px !important;top:8px !important;right:auto !important}
+
+/* ---------- start screen: one flat colour, character in the middle, buttons spread ---------- */
+#selBottom,#ctrlCol,#navRow{display:contents !important}
+#selTop{position:absolute !important;left:14px !important;top:8px !important;right:auto !important;padding:0 !important}
+#card{position:absolute !important;left:14px !important;top:104px !important;width:196px !important;max-height:none !important}
+#roleRow{position:absolute !important;right:14px !important;top:14px !important;left:auto !important}
+#prev{position:absolute !important;left:16px !important;top:232px !important}
+#next{position:absolute !important;right:16px !important;top:232px !important}
+#dots{position:absolute !important;left:50% !important;transform:translateX(-50%) !important;bottom:96px !important}
+#mapRow{position:absolute !important;left:14px !important;right:14px !important;bottom:64px !important;top:auto !important;
+  width:auto !important;display:flex !important;flex-direction:row !important;align-items:center !important;justify-content:center !important}
+#mapPills{display:flex !important;flex-wrap:wrap !important;justify-content:center !important;gap:6px !important;width:100% !important}
+#startRow{position:absolute !important;left:50% !important;transform:translateX(-50%) !important;bottom:6px !important;
+  width:auto !important;display:flex !important;flex-direction:row !important;gap:10px !important;align-items:center !important}
+#play{width:230px !important}
+.startMinor{width:auto !important;display:flex !important;gap:8px !important}
+#credit{display:none !important}
+
+/* ---------- open rooms list ---------- */
+#net.ov{gap:4px !important}
+#netClose{position:static !important;grid-row:1 !important;grid-column:2 !important;
+  justify-self:end !important;align-self:start !important;z-index:6 !important;
+  font-size:11px !important;padding:5px 12px !important;margin-top:2px !important}
+
+#net.ov{padding:6px 18px 8px !important}
+#net h2{font-size:15px !important;line-height:1.05 !important}
+#chatLogLobby{max-height:28px !important}
+#roomsList{max-height:38px !important}
+#netMsg{font-size:9.5px !important;min-height:0 !important}
+
+#roomsList{max-height:44px !important;padding:3px 5px !important}
+#roomsHead b{font-size:11.5px !important}
+#roomsRefresh{padding:3px 8px !important;font-size:10px !important}
+#roomsBox{grid-column:1/-1 !important;grid-row:7 !important;justify-self:center !important;width:min(340px,86%) !important}
+#netManual{grid-row:8 !important}
+#roomsBox{width:100%;max-width:340px;display:flex;flex-direction:column;gap:5px;align-items:stretch}
+#roomsHead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#roomsHead b{font-size:12.5px;font-weight:900}
+#roomsRefresh{font-size:10.5px !important;padding:4px 10px !important;border-width:2.5px !important;
+  border-radius:12px !important;box-shadow:2px 2px 0 #000 !important;background:linear-gradient(180deg,#fff,#e9f7ff) !important;color:var(--ink) !important}
+#roomsList{display:flex;flex-direction:column;gap:4px;max-height:58px;overflow-y:auto;
+  background:#fff8e8;border:3px solid #fff;border-radius:14px;padding:5px 6px;box-shadow:3px 3px 0 #000}
+#roomsList .rEmpty{font-size:11px;font-weight:700;opacity:.6;text-align:center;padding:4px 0}
+#roomsList .rRow{display:flex;align-items:center;justify-content:space-between;gap:8px;
+  background:#fff;border:2px solid #ffe3ae;border-radius:11px;padding:3px 8px}
+#roomsList .rCode{font-size:14px;font-weight:900;letter-spacing:3px;direction:ltr}
+#roomsList .rN{font-size:10.5px;font-weight:800;opacity:.75}
+#roomsList .rGo{font-size:10.5px !important;padding:3px 10px !important;border-width:2.5px !important;
+  border-radius:10px !important;box-shadow:2px 2px 0 #000 !important;
+  background:linear-gradient(180deg,#9cf5b4,var(--mint)) !important;color:#0d3a18 !important}
+</style>
 </head>
 <body>
 <div id="game">
@@ -370,6 +798,7 @@
     <div class="setRow"><span>الصوت</span><input id="sVol" type="range" min="0" max="100" value="70"><b id="sVolV">٧٠</b></div>
     <div class="setRow"><span>الاهتزاز</span><input id="sVib" type="checkbox" checked><b id="sVibV">شغال</b></div>
     <button id="setClose" class="btn">تمام</button>
+    <div id="credit2" style="font-size:8px;line-height:1.4;opacity:.55;direction:ltr;text-align:center;max-width:320px;font-family:system-ui,sans-serif;color:#4a4560;margin-top:6px">This work is based on "PP-19-01 Vityaz" (sketchfab.com/3d-models/pp-19-01-vityaz-287f3860179e4c5ca8e7d9590b3a631b) by suspensy, licensed CC-BY-4.0</div>
   </div>
 
   <div class="ov" id="net">
@@ -408,6 +837,10 @@
       <textarea id="netOut" readonly></textarea>
       <button class="btn" id="netCopy2">انسخ</button>
     </details>
+    <div id="roomsBox">
+      <div id="roomsHead"><b>الغرف المفتوحة</b><button class="btn" id="roomsRefresh">تحديث</button></div>
+      <div id="roomsList"><div class="rEmpty">القايمة مش متاحة دلوقتي</div></div>
+    </div>
     <button class="btn" id="netClose">رجوع</button>
   </div>
 
