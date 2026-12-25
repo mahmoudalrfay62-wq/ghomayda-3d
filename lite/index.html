@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#141a26">
+<title>الغميضة ٣د</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+  html,body{width:100%;height:100%;overflow:hidden;background:#0c0f16;
+    font-family:"Noto Naskh Arabic","Segoe UI",Tahoma,Arial,sans-serif;color:#f2ece0;touch-action:none}
+  #game{position:fixed;left:0;top:0;transform-origin:0 0;overflow:hidden;background:#1b2233}
+  #cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+  .ui{position:absolute;inset:0;pointer-events:none}
+  .ui *{pointer-events:none}
+  .btn{pointer-events:auto}
+
+  /* ---------- character select ---------- */
+  #select{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between}
+  #selTop{display:flex;align-items:flex-start;justify-content:space-between;padding:14px 20px 0}
+  .title{font-size:20px;font-weight:700;letter-spacing:.5px;text-shadow:0 2px 10px #000a}
+  .title span{color:#f4b74a}
+  .sub{font-size:12px;opacity:.62;margin-top:2px}
+  #selBottom{padding:0 18px 14px;display:flex;align-items:flex-end;justify-content:space-between;gap:14px}
+  #card{max-width:56%;background:linear-gradient(180deg,#0d1320cc,#0d1320e8);border:1px solid #ffffff1a;
+    border-radius:16px;padding:11px 14px;backdrop-filter:blur(6px);box-shadow:0 10px 30px #0007}
+  #cName{font-size:23px;font-weight:700;line-height:1.15}
+  #cLine{font-size:12.5px;opacity:.8;margin-top:3px;line-height:1.5}
+  #cTrait{margin-top:7px;font-size:11px;color:#f4b74a;opacity:.95}
+  #navRow{display:flex;align-items:center;gap:10px}
+  .arrow{width:44px;height:44px;border-radius:50%;background:#ffffff12;border:1px solid #ffffff22;
+    display:flex;align-items:center;justify-content:center;font-size:19px;color:#fff}
+  #dots{display:flex;gap:6px}
+  .dot{width:6px;height:6px;border-radius:50%;background:#ffffff30}
+  .dot.on{background:#f4b74a;width:16px;border-radius:4px}
+  #play{pointer-events:auto;padding:13px 26px;border-radius:30px;font-size:16px;font-weight:700;color:#20160a;
+    background:linear-gradient(180deg,#ffd27a,#f0a933);border:none;box-shadow:0 8px 22px #f0a93355;font-family:inherit}
+  #play:active{transform:scale(.97)}
+
+  /* ---------- hud ---------- */
+  #hud{position:absolute;inset:0;display:none}
+  #hud.on{display:block}
+
+  /* top centre: timer box, then its caption in its own row underneath */
+  #quitBtn{position:absolute;top:8px;left:8px;z-index:6;pointer-events:auto;font-family:inherit;
+    font-size:11.5px;font-weight:700;color:#ffd9a8;background:#141a26cc;border:1px solid #ffcf6a55;
+    border-radius:999px;padding:6px 12px;cursor:pointer}
+  #topBar{position:absolute;top:8px;left:0;right:0;display:flex;flex-direction:column;
+    align-items:center}
+  #timer{font-size:15px;font-weight:700;padding:4px 16px 5px;border-radius:14px;background:#0d1320cc;
+    border:1px solid #ffffff24;min-width:84px;text-align:center;line-height:1.35;
+    box-shadow:0 4px 16px #0007}
+  #timer.hunt{color:#ff8f6b;border-color:#ff8f6b66;background:#1a1016cc}
+  #stateLbl{margin-top:19px;font-size:11.5px;opacity:.92;padding:0;background:none;border:none;
+    line-height:1.5;white-space:nowrap;text-shadow:0 2px 8px #000,0 1px 3px #000}
+
+  /* top right: how close the seeker is to spotting you - readable against the sky */
+  #eyeWrap{position:absolute;top:10px;right:12px;width:118px;padding:6px 8px 7px;border-radius:12px;
+    background:#0b1120cc;border:1px solid #ffffff26;box-shadow:0 4px 16px #0006}
+  #eyeLbl{font-size:10.5px;opacity:.9;text-align:center;margin-bottom:4px;line-height:1.4;
+    display:flex;justify-content:space-between;align-items:center}
+  #eyeLbl b{font-weight:700;font-size:10.5px}
+  #eyeBar{height:9px;border-radius:6px;background:#ffffff1f;overflow:hidden;
+    border:1px solid #ffffff33;box-shadow:inset 0 1px 3px #0008}
+  #eyeFill{height:100%;width:0%;border-radius:5px;
+    background:linear-gradient(90deg,#6de08a,#f4b74a 55%,#ff5d5d);transition:width .08s linear}
+  #eyeWrap.alarm{border-color:#ff5d5d99;box-shadow:0 0 14px #ff5d5d55}
+
+  /* top left: how many kids are still hidden */
+  #teamWrap{position:absolute;top:10px;left:12px;padding:6px 10px;border-radius:12px;
+    background:#0b1120cc;border:1px solid #ffffff26;font-size:10.5px;line-height:1.5;
+    display:flex;align-items:center;gap:6px;box-shadow:0 4px 16px #0006}
+  #teamWrap .dots{display:flex;gap:3px}
+  #teamWrap i{width:7px;height:7px;border-radius:50%;background:#8fd6ff;display:block}
+  #teamWrap i.out{background:#ffffff26}
+
+  #micFix{position:fixed;right:14px;top:46%;transform:translateY(-50%);display:none;pointer-events:auto;
+    z-index:1010;border:none;border-radius:24px;padding:12px 20px;font-family:inherit;font-size:14px;font-weight:900;
+    background:linear-gradient(180deg,#ff9f6b,#e8794a);color:#2a1408;box-shadow:0 12px 30px #000a}
+  #micFix.on{display:block}
+  #sndBtn{position:fixed;left:50%;top:26%;transform:translateX(-50%);display:none;pointer-events:auto;
+    z-index:1010;border:none;border-radius:26px;padding:13px 22px;font-family:inherit;font-size:15px;font-weight:900;
+    background:linear-gradient(180deg,#ffcf6a,#f0a53a);color:#2a1c0a;box-shadow:0 12px 30px #000a,0 0 0 4px #ffcf6a33;
+    animation:sndPulse 1.6s ease-in-out infinite}
+  #sndBtn.on{display:block}
+  @keyframes sndPulse{0%,100%{box-shadow:0 12px 30px #000a,0 0 0 4px #ffcf6a33}50%{box-shadow:0 12px 30px #000a,0 0 0 12px #ffcf6a11}}
+  @keyframes micTap{0%{box-shadow:0 0 0 0 #ffcf6acc}100%{box-shadow:0 0 0 18px #ffcf6a00}}
+  #micBtn.tap{animation:micTap .45s ease-out}
+  #micStat{font-size:11.5px;line-height:1.5;margin-top:7px;padding:6px 9px;border-radius:10px;
+    background:#ffffff0f;border:1px solid #ffffff1f;color:#e9dfcd;text-align:center;direction:rtl}
+  #micStatHud{position:absolute;left:50%;top:52px;transform:translateX(-50%);display:none;
+    font-size:11.5px;line-height:1.35;padding:5px 11px;border-radius:11px;max-width:78vw;text-align:center;
+    background:rgba(12,16,24,.82);border:1px solid #ffcf6a55;color:#ffe9bd;pointer-events:none;z-index:1002}
+  #micStatHud.on{display:block}
+  #chatBtn{position:absolute;left:calc(50% + 28px);bottom:30px;width:46px;height:46px;border-radius:50%;
+    border:2px solid #ffcf6a44;background:rgba(12,16,24,.74);color:#ffe9bd;display:none;align-items:center;
+    justify-content:center;pointer-events:auto;z-index:1003;backdrop-filter:blur(6px);box-shadow:0 6px 18px #0007}
+  #chatBtn.show{display:flex}
+  #chatBtn.unread{border-color:#8de08a99;box-shadow:0 0 0 3px #8de08a22,0 6px 18px #0007}
+  .chatBox{margin-top:8px;border-top:1px solid #ffffff1f;padding-top:8px}
+  .chatLog{max-height:96px;overflow-y:auto;display:flex;flex-direction:column;gap:3px;
+    font-size:12px;line-height:1.45;text-align:right;padding:2px 2px}
+  .chatLog .cm{background:#ffffff10;border-radius:9px;padding:4px 8px;word-break:break-word}
+  .chatLog .cm.mine{background:#ffcf6a1f}
+  .chatLog .cm b{color:#ffcf6a;font-weight:800;margin-left:4px}
+  .chatLog .cm.empty{opacity:.5;background:none}
+  .chatRow{display:flex;gap:6px;margin-top:6px}
+  .chatRow input{flex:1;min-width:0;background:#ffffff12;border:1px solid #ffffff26;border-radius:12px;
+    color:#f2ece0;font-family:inherit;font-size:13px;padding:8px 10px;outline:none}
+  .chatRow button{border:none;border-radius:12px;padding:0 14px;font-family:inherit;font-weight:800;
+    font-size:13px;background:linear-gradient(180deg,#ffcf6a,#f0a53a);color:#2a1c0a;cursor:pointer}
+  #chatOv{background:#06080cd0;backdrop-filter:blur(4px);z-index:1004}
+  .chatCard{width:min(520px,90vw);max-height:86vh;display:flex;flex-direction:column;border-radius:20px;
+    background:linear-gradient(180deg,#20242ef5,#12151cf8);border:2px solid #ffcf6a44;padding:12px 14px 12px;
+    box-shadow:0 24px 60px #000a}
+  .chatHead{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+  .chatHead b{font-size:15px}
+  .ov .chatCard .chatHead button{border:none;background:#ffffff1c;color:#f2ece0;width:30px;height:30px;min-width:30px;
+    padding:0;border-radius:50%;font-size:17px;line-height:1;cursor:pointer;box-shadow:none;margin:0}
+  .chatCard .chatLog{max-height:none;flex:1;min-height:120px;overflow-y:auto}
+  #lobbyNames{position:fixed;inset:0;pointer-events:none;z-index:996;overflow:hidden}
+  #lobbyNames .ln{position:fixed;transform:translate(-50%,-50%);white-space:nowrap;font-size:11.5px;
+    font-weight:800;padding:3px 9px;border-radius:999px;background:rgba(16,20,30,.82);color:#ffe9bd;
+    border:1px solid #ffcf6a55;box-shadow:0 4px 12px #0008}
+  #micBtn{position:absolute;left:calc(50% - 28px);bottom:30px;transform:translateX(-50%);width:46px;height:46px;
+    border-radius:50%;border:2px solid #ffcf6a66;background:rgba(12,16,24,.74);color:#ffe9bd;font-size:19px;
+    display:none;align-items:center;justify-content:center;pointer-events:auto;z-index:1003;
+    backdrop-filter:blur(6px);box-shadow:0 6px 18px #0007}
+  #micBtn.show{display:flex}
+  #micBtn.on{border-color:#8de08a99;background:rgba(24,58,30,.82);box-shadow:0 0 0 3px #8de08a22,0 6px 18px #0007}
+  #micBtn.off{border-color:#ff8f6b55;opacity:.8}
+  #stamWrap{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);width:150px;height:6px;
+    background:#00000066;border-radius:6px;overflow:hidden;border:1px solid #ffffff18}
+  #stam{height:100%;width:100%;background:#8fd6ff;transition:width .1s linear}
+  #stick{position:absolute;left:20px;bottom:18px;width:112px;height:112px;border-radius:50%;
+    background:#ffffff0f;border:1.5px solid #ffffff26;pointer-events:auto}
+  #knob{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px 0 0 -24px;border-radius:50%;
+    background:#ffffff2e;border:1.5px solid #ffffff40}
+  #moveBtns{position:absolute;left:26px;bottom:152px;display:flex;flex-direction:column;gap:10px;align-items:center;direction:ltr}
+  #actBtns{position:absolute;right:20px;bottom:20px;direction:ltr;display:grid;grid-template-columns:58px 86px;
+    grid-template-rows:58px 86px;gap:10px;align-items:end;justify-items:center}
+  .ab{width:70px;height:70px;border-radius:50%;display:flex;flex-direction:column;align-items:center;
+    justify-content:center;gap:1px;font-size:12.5px;font-weight:700;background:#ffffff16;
+    border:1.5px solid #ffffff30;color:#fff;font-family:inherit;line-height:1.1;text-align:center}
+  #moveBtns .ab{width:58px;height:58px;font-size:11.5px}
+  #bDis,#bShoot{grid-column:2;grid-row:1/3;width:86px;height:86px;font-size:14px}
+  #bJump{grid-column:1;grid-row:1}
+  #bRun{grid-column:1;grid-row:2;width:58px;height:58px;font-size:11.5px}
+  .ab small{font-size:8.5px;font-weight:400;opacity:.6}
+  .ab.on{background:#f4b74a33;border-color:#f4b74a;color:#ffd27a}
+  #bDis{background:#2a6f5e2e;border-color:#63d3b0aa;color:#bff3e2}
+  #bDis.on{background:#63d3b055;border-color:#63d3b0;color:#fff}
+  #bDis.cant{opacity:.42}
+  #net textarea{width:300px;height:66px;font-size:10px;font-family:monospace;direction:ltr;text-align:left;
+    background:#0b1120cc;color:#cfe6ff;border:1px solid #ffffff26;border-radius:10px;padding:6px;resize:none;pointer-events:auto}
+  #net .nrow{display:flex;gap:8px}
+  #net .nsub{font-size:11.5px;opacity:.75;max-width:320px;text-align:center;line-height:1.5}
+  #net .npeer{font-size:12px;padding:4px 10px;border-radius:9px;background:#ffffff14;border:1px solid #ffffff22}
+  #netTabs{display:flex;gap:8px}
+  #netList{display:flex;flex-direction:column;gap:5px;align-items:center}
+  #netMsg{font-size:11.5px;color:#ffd27a;min-height:16px;text-align:center;max-width:320px}
+  #net{overflow:auto;padding:8px 0}
+  #net h2{font-size:17px;margin:0 0 4px}
+  #net .btn{padding:8px 20px;font-size:14px;margin-top:2px}
+  #net .nsub{font-size:10.5px;line-height:1.35;margin:2px 0}
+  #netTabs{margin:2px 0}
+  #netList{margin:2px 0}
+  #net #roomCode{font-size:29px;letter-spacing:7px;margin:2px 0}
+  #net h2{font-size:22px}
+  #hint{position:absolute;left:0;right:0;bottom:26px;text-align:center;font-size:11.5px;opacity:.85;
+    transition:opacity .4s;text-shadow:0 1px 6px #000a}
+
+  #settings{z-index:60}
+  .setRow{display:flex;align-items:center;gap:12px;margin:10px 0;font-size:13px;color:#f2ece0;width:260px}
+  .setRow span{width:96px;text-align:right}
+  .setRow input[type=range]{flex:1;accent-color:#f4b74a}
+  .setRow b{width:34px;font-size:12px;color:#ffd27a}
+  #roleRow{display:flex;gap:7px}
+  .pill{font-size:11.5px;padding:7px 13px;border-radius:20px;background:#ffffff14;
+    border:1px solid #ffffff26;color:#f2ece0;pointer-events:auto}
+  .pill.on{background:#f4b74a2e;border-color:#f4b74a;color:#ffd27a;font-weight:700}
+  #cross{position:absolute;left:50%;top:42%;width:18px;height:18px;margin:-9px 0 0 -9px;display:none}
+  #cross span{position:absolute;left:50%;top:50%;width:7px;height:7px;margin:-3.5px 0 0 -3.5px;
+    border-radius:50%;background:#ffffffdd;box-shadow:0 0 0 2px #0009,0 0 10px #000c}
+  #cross.hot span{background:#ff4d4d;box-shadow:0 0 0 2px #0009,0 0 14px #ff4d4dcc;width:9px;height:9px;margin:-4.5px 0 0 -4.5px}
+  #msg{position:absolute;left:50%;top:72px;transform:translateX(-50%);max-width:76%;text-align:center;
+    font-size:12.5px;padding:6px 12px;border-radius:12px;background:#0b1120d9;border:1px solid #ffffff22;
+    opacity:0;transition:opacity .3s;line-height:1.5}
+  /* ---------- overlays ---------- */
+  .ov{position:absolute;inset:0;display:none;align-items:center;justify-content:center;
+    background:#080b12cc;backdrop-filter:blur(3px);flex-direction:column;gap:12px}
+  .ov.on{display:flex}
+  .endCard{width:min(520px,86vw);border-radius:26px;padding:22px 22px 18px;text-align:center;
+    background:linear-gradient(180deg,#20242ee8,#12151cf2);border:2px solid #ffcf6a44;
+    box-shadow:0 24px 60px #000a,inset 0 1px 0 #ffffff14;backdrop-filter:blur(6px);position:relative}
+  .ovWin .endCard{border-color:#8de08a55;box-shadow:0 24px 60px #000a,0 0 40px #8de08a2e,inset 0 1px 0 #ffffff14}
+  .ovLose .endCard{border-color:#ff8f6b55;box-shadow:0 24px 60px #000a,0 0 40px #ff8f6b2e,inset 0 1px 0 #ffffff14}
+  .endBadge{font-size:44px;line-height:1;margin-bottom:2px;filter:drop-shadow(0 6px 12px #0008)}
+  .endCard h2{font-size:27px;margin:4px 0 6px}
+  .endCard p{max-width:100%;font-size:13px;line-height:1.6;opacity:.85;margin:0 auto 14px}
+  .endStats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 16px}
+  .endStats .st{background:#ffffff0f;border:1px solid #ffffff1a;border-radius:16px;padding:9px 4px}
+  .endStats .st b{display:block;font-size:17px;color:#ffcf6a;font-weight:900}
+  .endStats .st span{font-size:10.5px;opacity:.62}
+  .endBtns{display:flex;gap:9px;justify-content:center;flex-wrap:wrap}
+  .eb{pointer-events:auto;border:none;border-radius:22px;padding:12px 20px;font-size:14px;font-weight:800;
+    font-family:inherit;color:#f2ece0;background:#ffffff1c;cursor:pointer;transition:transform .12s,filter .12s}
+  .eb:active{transform:scale(.96)}
+  .ov .ebMain{background:linear-gradient(180deg,#ffcf6a,#f0a53a);color:#2a1c0a;box-shadow:0 8px 20px #f0a53a55}
+  .ov .ebGhost{background:transparent;border:2px solid #ffffff2e;color:#cfc7ba;box-shadow:none}
+  .mapHint #mapRow{animation:mapPulse 1.6s ease}
+  @keyframes mapPulse{0%,100%{box-shadow:none}30%{box-shadow:0 0 0 3px #ffcf6a99,0 0 30px #ffcf6a66}}
+  .ov h2{font-size:29px}
+  .ov p{font-size:13px;opacity:.82;text-align:center;max-width:72%;line-height:1.65}
+  .ov button{pointer-events:auto;margin-top:4px;padding:12px 28px;border-radius:26px;border:none;font-size:15px;
+    font-weight:700;font-family:inherit;color:#20160a;background:linear-gradient(180deg,#ffd27a,#f0a933)}
+  /* ---------- pause menu ---------- */
+  .pauseCol{display:flex;flex-direction:column;gap:10px;align-items:stretch;width:min(78vw,300px)}
+  .big{width:100%;padding:15px 18px;border-radius:16px;font-size:16px;font-weight:700;font-family:inherit;
+    border:none;color:#20160a;background:linear-gradient(180deg,#ffd27a,#f0a933);
+    box-shadow:0 8px 20px #0006}
+  .big.alt{background:#ffffff14;color:#f2ece0;border:1.5px solid #ffffff2e;box-shadow:none}
+  .big:active{transform:scale(.98)}
+  #pause{background:#080b12e0}
+  #pause h2{font-size:26px;margin-bottom:2px}
+  /* ---------- clearer start screen ---------- */
+  #startRow{display:flex;flex-direction:column;align-items:center;gap:10px;width:min(62vw,290px)}
+  #play{width:100%;padding:11px 18px;border-radius:16px;font-size:18px;letter-spacing:.3px}
+  .startMinor{display:flex;gap:9px;width:100%}
+  .startMinor button{flex:1;padding:9px 8px;border-radius:14px;font-size:13px;font-weight:700;
+    font-family:inherit;border:1.5px solid #ffffff2e;background:#ffffff12;color:#f2ece0}
+  .startMinor button:active{transform:scale(.98)}
+  #ctrlCol{display:flex;flex-direction:column;align-items:center;gap:6px;
+    background:rgba(10,14,22,.66);border:1px solid #ffffff1f;border-radius:20px;
+    padding:9px 11px 10px;box-shadow:0 18px 44px #0007;backdrop-filter:blur(7px);transform-origin:top center}
+  #mapRow{display:flex;flex-direction:column;align-items:center;gap:2px;margin-top:0}
+  #mapLbl{font-size:10px;opacity:.6;letter-spacing:.5px;line-height:1}
+  #mapPills{display:flex;gap:5px;flex-wrap:nowrap;justify-content:center}
+  .mapPill{font-size:10.5px;font-weight:700;padding:6px 9px;border-radius:11px;cursor:pointer;
+    background:#ffffff1c;border:1px solid #ffffff3d;color:#f4eee2;pointer-events:auto;white-space:nowrap}
+  .mapPill.on{background:#ffcf6a;border-color:#ffcf6a;color:#2a2013;box-shadow:0 4px 14px #f0a93355}
+  #roleRow{gap:8px}
+  #roleRow .pill{padding:7px 13px;font-size:12.5px;border-radius:13px}
+  .ov button{min-width:130px}
+  #credit{font-size:8px;line-height:1.35;opacity:.42;direction:ltr;text-align:center;max-width:330px;
+    font-family:system-ui,sans-serif;margin-top:2px}
+  #roomCode{font-size:40px;font-weight:800;letter-spacing:12px;color:#ffd27a;direction:ltr;
+    font-family:monospace;text-shadow:0 4px 18px #f0a93344;margin:4px 0 2px;
+    -webkit-user-select:all;user-select:all;pointer-events:auto;cursor:pointer;padding:2px 6px;border-radius:10px}
+  .roomIn{width:230px;text-align:center;font-size:30px;letter-spacing:10px;direction:ltr;font-family:monospace;
+    padding:10px 12px;border-radius:14px;border:1.5px solid #ffffff33;background:#0b1120cc;color:#fff;pointer-events:auto}
+  #netManual{margin-top:6px;font-size:12px;opacity:.9;max-width:330px;text-align:center}
+  #netManual summary{cursor:pointer;pointer-events:auto;padding:6px;color:#9fb6d6}
+  #netManual textarea{margin:5px 0}
+  #netManual .btn{margin:4px 0;font-size:13px;padding:9px 18px}
+  #net .ov{display:flex}
+  #loading{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#0c0f16;
+    font-size:14px;opacity:.8;z-index:9}
+
+#hitfx{position:fixed;z-index:998;inset:0;pointer-events:none;opacity:0;transition:opacity .12s ease-out;
+  box-shadow:inset 0 0 150px 46px rgba(225,60,40,.8);}
+#tracer{position:fixed;z-index:999;height:3px;transform-origin:0 50%;pointer-events:none;opacity:0;
+  background:linear-gradient(90deg,#ffe9a8,#ffb347);border-radius:2px;box-shadow:0 0 8px #ffcf6b;}
+#disChip{display:none;position:fixed;z-index:997;left:50%;transform:translateX(-50%);bottom:calc(100% - 108px);
+  padding:5px 12px;border-radius:999px;background:#1d3b2ecc;border:1px solid #63d3b0aa;color:#d8fff2;
+  font-size:13px;font-weight:600;white-space:nowrap;}
+</style>
+</head>
+<body>
+<div id="game">
+  <canvas id="cv"></canvas>
+
+  <div class="ui" id="select">
+    <div id="selTop">
+      <div>
+        <div class="title">الغميضة <span>٣د</span></div>
+        <div class="sub">اختار اللي هتستخبى بيه</div>
+      </div>
+    </div>
+    <div id="selBottom">
+      <div id="card">
+        <div id="cName">—</div>
+        <div id="cLine">—</div>
+        <div id="cTrait">—</div>
+      </div>
+      <div id="ctrlCol">
+        <div id="roleRow">
+          <div class="pill on" id="roleHider">أستخبى أنا</div>
+          <div class="pill" id="roleSeeker">أكون الشاويش</div>
+        </div>
+        <div id="mapRow"><span id="mapLbl">الخريطة</span><div id="mapPills"></div></div>
+        <div id="navRow">
+          <div class="arrow btn" id="prev">‹</div>
+          <div id="dots"></div>
+          <div class="arrow btn" id="next">›</div>
+        </div>
+        <div id="startRow">
+          <button id="play" class="btn">يلا نلعب</button>
+          <div class="startMinor">
+            <button id="netBtn" class="btn">أونلاين</button>
+            <button id="gear" class="btn">القائمة</button>
+          </div>
+        </div>
+        <div id="credit">This work is based on "PP-19-01 Vityaz" (https://sketchfab.com/3d-models/pp-19-01-vityaz-287f3860179e4c5ca8e7d9590b3a631b) by suspensy (https://sketchfab.com/suspensy) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="hitfx"></div>
+<div id="tracer"></div>
+<div id="disChip"></div>
+<div class="ui" id="hud">
+    <button id="quitBtn">خروج من الجولة</button>
+    <div id="topBar">
+      <div id="timer">١٢٠</div>
+      <div id="stateLbl">—</div>
+    </div>
+    <div id="eyeWrap">
+      <div id="eyeLbl"><b>شايفك؟</b><span id="eyePct">٠٪</span></div>
+      <div id="eyeBar"><div id="eyeFill"></div></div>
+    </div>
+    <div id="teamWrap"><span>مختبيين</span><div class="dots" id="teamDots"></div></div>
+    <div id="cross"><span></span></div>
+    <div id="msg"></div>
+    <div id="micStatHud">—</div>
+    <div id="hint">اسحب على الشاشة تلفّ الكاميرا · الشمال تمشي</div>
+    <div id="stamWrap"><div id="stam"></div></div>
+    <button id="chatBtn" title="الشات"><svg viewBox="0 0 24 24" width="20" height="20" fill="none"
+      stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9.3 9.3 0 0 1-3.8-.8L3 21l1.9-4.8A8.3 8.3 0 0 1 3.6 11 8.4 8.4 0 0 1 12 3a8.4 8.4 0 0 1 9 8.5z"/></svg></button>
+    <button id="micBtn" title="المايك"><svg viewBox="0 0 24 24" width="21" height="21" fill="none"
+      stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="9" y="2.5" width="6" height="10.5" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0"/>
+      <path d="M12 17.5V21"/><path id="micSlash" d="M3.5 3.5l17 17" style="display:none"/></svg></button>
+    <div id="stick" class="btn"><div id="knob"></div></div>
+    <div id="moveBtns">
+      <div class="ab btn" id="bCrouch">انزل</div>
+    </div>
+    <div id="actBtns">
+      <div class="ab btn" id="bShoot" style="display:none;background:#8c2f2f40;border-color:#ff8f6baa">اضرب<small>طلقة</small></div>
+      <div class="ab btn" id="bDis">اتنكر<small>زي الحاجة</small></div>
+      <div class="ab btn" id="bJump">اطفّر<small>نطة</small></div>
+      <div class="ab btn" id="bRun">اجري</div>
+    </div>
+  </div>
+
+    <button id="sndBtn">🔊 شغّل الصوت</button>
+    <button id="micFix">اسمح بالمايك</button>
+  <div class="ov" id="chatOv">
+    <div class="chatCard">
+      <div class="chatHead"><b>الشات</b><button id="chatClose">×</button></div>
+      <div class="chatLog" id="chatLogRound"></div>
+      <div class="chatRow"><input id="chatInRound" maxlength="120" placeholder="اكتب رسالة قصيرة..."><button id="chatSendRound">ابعت</button></div>
+    </div>
+  </div>
+
+  <div class="ov" id="pause">
+    <h2>اللعبة واقفة</h2>
+    <div class="pauseCol">
+      <button id="pResume" class="btn big">كمّل لعب</button>
+      <button id="pSet" class="btn big alt">الإعدادات</button>
+      <button id="pRestart" class="btn big alt">إعادة اللعب</button>
+      <button id="pExit" class="btn big alt">خروج للقائمة الرئيسية</button>
+    </div>
+  </div>
+
+  <div class="ov" id="settings">
+    <h2>الإعدادات</h2>
+    <div class="setRow"><span>حساسية اللمس</span><input id="sSens" type="range" min="40" max="200" value="100"><b id="sSensV">١.٠</b></div>
+    <div class="setRow"><span>الصوت</span><input id="sVol" type="range" min="0" max="100" value="70"><b id="sVolV">٧٠</b></div>
+    <div class="setRow"><span>الاهتزاز</span><input id="sVib" type="checkbox" checked><b id="sVibV">شغال</b></div>
+    <button id="setClose" class="btn">تمام</button>
+  </div>
+
+  <div class="ov" id="net">
+    <h2>أونلاين</h2>
+    <div id="netTabs">
+      <div class="pill on" id="tabHost">أعمل غرفة</div>
+      <div class="pill" id="tabJoin">أدخل غرفة</div>
+    </div>
+    <div id="netHost">
+      <div id="roomCode" class="roomCode">——————</div>
+      <div class="nsub">ابعت الرقم ده لصحابك · ٦ أرقام بس</div>
+      <div class="nrow"><button class="btn" id="netMake">اعمل غرفة</button><button class="btn" id="netCopyCode">انسخ الكود</button></div>
+      <div id="netList"></div>
+      <button class="btn" id="netStartBtn" disabled>ابدأ اللعبة</button>
+    </div>
+    <div id="netJoin" style="display:none">
+      <div class="nsub">اكتب الرقم اللي صاحب الغرفة بعتهولك</div>
+      <input id="netRoomIn" class="roomIn" inputmode="numeric" maxlength="6" placeholder="000000">
+      <button class="btn" id="netGo">ادخل الغرفة</button>
+    </div>
+    <div class="chatBox">
+      <div class="chatLog" id="chatLogLobby"></div>
+      <div class="chatRow"><input id="chatInLobby" maxlength="120" placeholder="كلّم صاحبك..."><button id="chatSendLobby">ابعت</button></div>
+    </div>
+    <div id="micStat">—</div>
+    <div id="netMsg"></div>
+    <details id="netManual">
+      <summary>لو الخدمة وقعت · كود يدوي</summary>
+      <div class="nsub">ده الكود القديم، بيشتغل من غير أي خدمة. اعمل كود وابعته، واللاعب يرد بكود.</div>
+      <textarea id="netOffer" readonly placeholder="كود اللعبة"></textarea>
+      <div class="nrow"><button class="btn" id="netMakeOld">اعمل كود</button><button class="btn" id="netCopy">انسخ</button></div>
+      <textarea id="netAns" placeholder="الصق كود الرد هنا"></textarea>
+      <div class="nrow"><button class="btn" id="netTake">توصيل اللاعب</button></div>
+      <textarea id="netIn" placeholder="الصق كود اللعبة"></textarea>
+      <button class="btn" id="netGoOld">اعمل كود الرد</button>
+      <textarea id="netOut" readonly></textarea>
+      <button class="btn" id="netCopy2">انسخ</button>
+    </details>
+    <button class="btn" id="netClose">رجوع</button>
+  </div>
+
+  <div class="ov" id="over">
+    <div class="endCard">
+      <div class="endBadge" id="ovBadge">🏆</div>
+      <h2 id="ovTitle">—</h2>
+      <p id="ovText">—</p>
+      <div class="endStats">
+        <div class="st"><b id="stMap">—</b><span>الخريطة</span></div>
+        <div class="st"><b id="stTime">—</b><span>الوقت</span></div>
+        <div class="st"><b id="stFound">—</b><span>اللي لقيته</span></div>
+      </div>
+      <div class="endBtns">
+        <button id="again" class="eb ebMain">العب تاني</button>
+        <button id="changeMap" class="eb">غيّر الخريطة</button>
+        <button id="quit2" class="eb ebGhost">خروج</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div id="loading">بتحمّل...</div>
+
+<div id="liteBoot" style="position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#0c0f16;color:#f2ece0;font-family:'Noto Naskh Arabic','Segoe UI',Tahoma,Arial,sans-serif;text-align:center;padding:24px">
+  <div style="font-size:19px;font-weight:700;color:#ffd27a">الغميضة ٣د</div>
+  <div id="liteMsg" style="font-size:14px;opacity:.85">بنجهّز اللعبة…</div>
+  <div style="width:min(320px,80vw);height:8px;border-radius:6px;background:#ffffff1f;overflow:hidden">
+    <div id="liteBar" style="height:100%;width:0%;background:linear-gradient(90deg,#ffd27a,#f0a933);transition:width .2s"></div>
+  </div>
+  <div id="litePct" style="font-size:12px;opacity:.6">0%</div>
+  <button id="liteRetry" style="display:none;margin-top:6px;padding:11px 22px;border-radius:24px;border:0;background:linear-gradient(180deg,#ffd27a,#f0a933);color:#20160a;font-weight:700;font-size:15px;font-family:inherit">حاول تاني</button>
+  <div id="liteErr" style="display:none;font-size:13px;line-height:1.6;opacity:.85;max-width:340px"></div>
+</div>
+<div id="liteChip" style="position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:9998;display:none;background:#141a26e6;border:1px solid #ffcf6a55;color:#ffd9a8;border-radius:999px;padding:7px 14px;font-size:12px;font-family:'Noto Naskh Arabic','Segoe UI',Tahoma,Arial,sans-serif"></div>
+
+<script>
+/* Light build boot: the game code and its models are separate files, so a dropped
+   connection retries one file instead of losing the whole page. */
+(function(){
+  var REG = new Map();
+  var _atob = window.atob.bind(window);
+  window.atob = function(v){
+    if (typeof v === 'string' && v.charCodeAt(0) === 126 && REG.has(v)) return REG.get(v);
+    return _atob(v);
+  };
+  var MANIFEST = [{"k":"~0","f":"assets/a00.bin","g":"chars","n":44592},{"k":"~1","f":"assets/a01.bin","g":"chars","n":44592},{"k":"~2","f":"assets/a02.bin","g":"chars","n":24888},{"k":"~3","f":"assets/a03.bin","g":"chars","n":40104},{"k":"~4","f":"assets/a04.bin","g":"chars","n":40104},{"k":"~5","f":"assets/a05.bin","g":"chars","n":24270},{"k":"~6","f":"assets/a06.bin","g":"chars","n":40176},{"k":"~7","f":"assets/a07.bin","g":"chars","n":40176},{"k":"~8","f":"assets/a08.bin","g":"chars","n":24174},{"k":"~9","f":"assets/a09.bin","g":"chars","n":42132},{"k":"~10","f":"assets/a10.bin","g":"chars","n":42132},{"k":"~11","f":"assets/a11.bin","g":"chars","n":25578},{"k":"~12","f":"assets/a12.bin","g":"chars","n":38352},{"k":"~13","f":"assets/a13.bin","g":"chars","n":38352},{"k":"~14","f":"assets/a14.bin","g":"chars","n":23526},{"k":"~15","f":"assets/a15.bin","g":"chars","n":58296},{"k":"~16","f":"assets/a16.bin","g":"chars","n":58296},{"k":"~17","f":"assets/a17.bin","g":"chars","n":31728},{"k":"~18","f":"assets/a18.bin","g":"chars","n":19432},{"k":"~19","f":"assets/a19.bin","g":"chars","n":19432},{"k":"~20","f":"assets/a20.bin","g":"chars","n":60576},{"k":"~21","f":"assets/a21.bin","g":"chars","n":60576},{"k":"~22","f":"assets/a22.bin","g":"chars","n":30624},{"k":"~23","f":"assets/a23.bin","g":"chars","n":20192},{"k":"~24","f":"assets/a24.bin","g":"chars","n":20192},{"k":"~25","f":"assets/a25.bin","g":"chars","n":15144},{"k":"~26","f":"assets/a26.bin","g":"chars","n":44592},{"k":"~27","f":"assets/a27.bin","g":"chars","n":44592},{"k":"~28","f":"assets/a28.bin","g":"chars","n":25680},{"k":"~29","f":"assets/a29.bin","g":"props","n":16092},{"k":"~30","f":"assets/a30.bin","g":"props","n":16092},{"k":"~31","f":"assets/a31.bin","g":"props","n":16092},{"k":"~32","f":"assets/a32.bin","g":"props","n":16092},{"k":"~33","f":"assets/a33.bin","g":"props","n":16092},{"k":"~34","f":"assets/a34.bin","g":"props","n":16092},{"k":"~35","f":"assets/a35.bin","g":"gun","n":517332},{"k":"~36","f":"assets/a36.bin","g":"gun","n":517332},{"k":"~37","f":"assets/a37.bin","g":"gun","n":517332},{"k":"~38","f":"assets/a38.bin","g":"gun","n":277332}];
+  var boot = document.getElementById('liteBoot'),
+      msg  = document.getElementById('liteMsg'),
+      bar  = document.getElementById('liteBar'),
+      pct  = document.getElementById('litePct'),
+      retry= document.getElementById('liteRetry'),
+      errB = document.getElementById('liteErr'),
+      chip = document.getElementById('liteChip');
+
+  var total = 0, done = 0;
+  MANIFEST.forEach(function(a){ if (a.g !== 'gun') total += a.n; });
+
+  function paint(){
+    var p = total ? Math.min(100, Math.round(done / total * 100)) : 0;
+    bar.style.width = p + '%';
+    pct.textContent = p + '%';
+  }
+  function fail(text){
+    if (boot) boot.style.display = 'flex';
+    msg.textContent = 'التحميل وقف';
+    errB.style.display = 'block';
+    errB.textContent = text;
+    retry.style.display = 'inline-block';
+    retry.onclick = function(){ retry.style.display = 'none'; errB.style.display = 'none'; msg.textContent = 'بنحاول تاني…'; boot_run(); };
+  }
+  function get(a, tries){
+    tries = tries || 0;
+    return fetch(a.f, { cache: 'force-cache' })
+      .then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); return r.arrayBuffer(); })
+      .then(function(buf){
+        var u = new Uint8Array(buf), s = '', CH = 0x8000;
+        for (var i = 0; i < u.length; i += CH) s += String.fromCharCode.apply(null, u.subarray(i, i + CH));
+        REG.set(a.k, s);
+        if (a.g !== 'gun') { done += a.n; paint(); }
+      })
+      .catch(function(e){
+        if (tries >= 3) throw e;
+        return new Promise(function(res){ setTimeout(res, 700 * (tries + 1)); }).then(function(){ return get(a, tries + 1); });
+      });
+  }
+
+  var gunState = 'idle', gunLoaded = 0, gunTotal = 0;
+  function gunChip(){
+    if (gunState === 'done') { chip.style.display = 'none'; return; }
+    if (gunState === 'loading') {
+      chip.style.display = 'block';
+      var p = gunTotal ? Math.round(gunLoaded / gunTotal * 100) : 0;
+      chip.textContent = 'بنجهّز أدوات الشاويش… ' + p + '%';
+    } else if (gunState === 'error') {
+      chip.style.display = 'block';
+      chip.textContent = 'أدوات الشاويش ما نزلتش — دوس هنا تحاول تاني';
+    }
+  }
+  function loadGun(){
+    if (gunState === 'loading' || gunState === 'done') return;
+    gunState = 'loading'; gunChip();
+    var items = MANIFEST.filter(function(a){ return a.g === 'gun'; });
+    gunTotal = items.reduce(function(t, a){ return t + a.n; }, 0);
+    Promise.all(items.map(function(a){
+      return fetch(a.f, { cache: 'force-cache' })
+        .then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); return r.arrayBuffer(); })
+        .then(function(buf){
+          var u = new Uint8Array(buf), s = '', CH = 0x8000;
+          for (var i = 0; i < u.length; i += CH) s += String.fromCharCode.apply(null, u.subarray(i, i + CH));
+          REG.set(a.k, s); gunLoaded += a.n; gunChip();
+        });
+    })).then(function(){ gunState = 'done'; gunChip(); })
+       .catch(function(){ gunState = 'error'; gunChip(); });
+  }
+  chip.style.cursor = 'pointer';
+  chip.addEventListener('click', function(){
+    if (gunState === 'error') { gunLoaded = 0; loadGun(); }
+  });
+  window.__liteGunReady = function(){ return gunState === 'done'; };
+  window.__liteLoadGun = loadGun;
+  window.__liteTestFail = fail;  /* lets a build check exercise the error screen */
+
+  function boot_run(){
+    done = 0; paint();
+    var items = MANIFEST.filter(function(a){ return a.g !== 'gun'; });
+    Promise.all(items.map(get)).then(function(){
+      paint();
+      var sc = document.createElement('script');
+      sc.src = 'app.js';
+      sc.onload = function(){
+        setTimeout(function(){
+          if (boot) boot.style.display = 'none';
+          loadGun();
+        }, 60);
+      };
+      sc.onerror = function(){ fail('ملف اللعبة نفسه ما نزلش (app.js). اتأكد من الشبكة وجرب تاني.'); };
+      document.body.appendChild(sc);
+    }).catch(function(e){
+      fail('في ملف من ملفات اللعبة ما نزلش (' + (e && e.message ? e.message : 'شبكة') + '). جرّب تاني، والشبكة ثابتة.');
+    });
+  }
+
+  /* a round needs the gun model; hold the tap instead of drawing a seeker with no gun */
+  function guard(sel){
+    var el = document.querySelector(sel);
+    if (!el) return;
+    el.addEventListener('click', function(ev){
+      if (gunState === 'done') return;
+      ev.preventDefault(); ev.stopPropagation();
+      chip.style.display = 'block';
+      chip.textContent = gunState === 'error' ? 'أدوات الشاويش ما نزلتش — بنحاول تاني…' : 'بنجهّز أدوات الشاويش… استنى لحظة';
+      if (gunState === 'error') loadGun();
+    }, true);
+  }
+  guard('#play');
+  guard('#netStartBtn');
+
+  boot_run();
+})();
+</script>
+
+
+
