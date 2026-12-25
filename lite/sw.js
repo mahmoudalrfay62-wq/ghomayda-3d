@@ -1,7 +1,7 @@
 /* الغميضة 3D — offline shell.
    The whole game is one HTML file, so precaching the page, the manifest and the two icons is
    the entire app. Bump CACHE with every build. */
-const CACHE = 'ghomayda-v97';
+const CACHE = 'ghomayda-v98';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {

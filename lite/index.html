@@ -6452,7 +6452,7 @@ async function frPoll(){
       html+='<div class="frRow"><span class="frDot" style="background:'+(on?'#4bb36a':'#c9c2b4')+'"></span>'+
         '<span class="frName">'+esc(nm)+'</span>'+
         (on&&room?'<button class="frGo" data-room="'+esc(room)+'">ادخل '+esc(room)+'</button>'
-                 :'<span class="frSt">'+(on?'متصل':'مش موجود')+'</span>')+
+                 :'<span class="frSt">'+(on?'متصل':'مش هنا')+'</span>')+
         '<button class="frDel" data-pid="'+esc(f.pid)+'">×</button></div>';
     }
     box.innerHTML=html;
@@ -6504,6 +6504,10 @@ function esc(t){ return String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;'
 function frPanel(){
   const body=document.querySelector('#net .netBody'); if(!body) return;
   if(document.getElementById('frCol')) return;
+  const cols=body.querySelectorAll(':scope > .netCol');
+  if(cols[0]) cols[0].id=cols[0].id||'frRooms';
+  if(cols[1]) cols[1].id=cols[1].id||'frJoin';
+  if(cols[2]) cols[2].id=cols[2].id||'frHost';
   const col=document.createElement('div');
   col.className='netCol'; col.id='frCol';
   col.innerHTML=
@@ -6515,20 +6519,20 @@ function frPanel(){
     '<div class="nrow"><input id="frIn" class="roomIn" maxlength="24" placeholder="كود صاحبك" '+
       'style="font-size:12px;letter-spacing:1px;padding:6px 8px">'+
       '<button class="btn" id="frAdd" style="flex:0 0 auto">ضيف</button></div>'+
-    '<button class="btn" id="frInvite">اعزم صاحب على الغرفة</button>'+
     '<div id="frInv"></div>'+
-    '<div id="frList" class="frList"></div>';
+    '<div id="frList" class="frList"></div>'+
+    '<button class="btn" id="frInvite">اعزم صاحب على الغرفة</button>';
   body.appendChild(col);
   const st=document.createElement('style');
   st.textContent='.frCode{display:flex;align-items:center;gap:6px;justify-content:space-between;'+
     'background:#fffdf7;border:2px dashed var(--edge);border-radius:12px;padding:6px 8px;'+
     'font:900 15px system-ui;letter-spacing:2px}'+
     '.frCopy{font:800 10px system-ui;padding:4px 8px;border:0;border-radius:8px;background:var(--orange);color:#fff}'+
-    '.frList{display:flex;flex-direction:column;gap:5px;overflow:auto;min-height:26px;flex:1 1 0}'+
+    '.frList{display:flex;flex-direction:column;gap:5px;overflow:auto;min-height:30px;flex:1 1 0}'+
     '.frRow{display:flex;align-items:center;gap:5px;font:800 11px system-ui;color:var(--ink)}'+
     '.frDot{width:7px;height:7px;border-radius:50%;flex:0 0 auto}'+
     '.frName{flex:1 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'+
-    '.frSt{font-size:9px;color:var(--ink2)}'+
+    '.frSt{font-size:10px;color:var(--ink2);white-space:nowrap}'+
     '.frGo{font:800 9px system-ui;padding:3px 6px;border:0;border-radius:8px;background:var(--orange);color:#fff}'+
     '.frDel{font:900 12px system-ui;border:0;background:transparent;color:#b9a179;padding:0 2px}'+
     '.frInv{display:flex;align-items:center;justify-content:space-between;gap:4px;font:800 10px system-ui;'+
@@ -6540,8 +6544,12 @@ function frPanel(){
        scrolls inside itself, so nothing can hang out of its own card */
     /* four cards never fit side by side on a phone: they become a two-column grid that scrolls
        as a whole, so a card is never squeezed and nothing hangs out of its own card */
-    '#net .netBody{display:grid;grid-template-columns:1.15fr 1fr 1fr;grid-template-rows:1fr 1fr;gap:8px;align-content:stretch;'+
+    '#net .netBody{display:grid;grid-template-columns:1.1fr 1fr 1fr;grid-template-rows:1fr 1fr;gap:8px;'+
+    'align-content:stretch;grid-auto-flow:row dense}'+
     '#frCol{grid-column:1;grid-row:1/3}'+
+    '#frRooms{grid-column:2;grid-row:1/3}'+
+    '#frJoin{grid-column:3;grid-row:1}'+
+    '#frHost{grid-column:3;grid-row:2}'+
     'overflow-y:auto;overflow-x:hidden}'+
     '#net .netCol{height:100%;max-height:100%;min-height:0;overflow:auto}'+
     '#frCol #frInvite{flex:0 0 auto;margin-top:4px}';
@@ -6583,6 +6591,19 @@ frStartBeat();
     if(pid===PROFILE.pid) return;
     if(!FR.list.some(function(f){ return f.pid===pid; })){ FR.list.push({pid:pid,name:''}); frSave(); }
   }catch(e){}
+})();
+
+/* the invite button inside the round: one tap asks every online friend into this room */
+(function(){
+  var hud=document.getElementById('roundHud'); if(!hud) return;
+  if(document.getElementById('frInviteBtn')) return;
+  var b=document.createElement('button');
+  b.id='frInviteBtn'; b.type='button'; b.textContent='اعزم';
+  b.style.cssText='position:absolute;right:130px;bottom:88px;width:48px;height:48px;border-radius:50%;'+
+    'background:#fffdf7dd;border:2px solid #ffffffcc;box-shadow:0 3px 0 #00000022;color:#2a2118;'+
+    'font:900 12px system-ui;display:flex;align-items:center;justify-content:center;cursor:pointer';
+  hud.appendChild(b);
+  b.addEventListener('click',function(e){ e.preventDefault(); e.stopPropagation(); frInviteAll(); });
 })();
 /* ================= voice chat: audio on the same peer connection as the game ================= */
 /* the manual code exchange already builds a real RTCPeerConnection for the data channel. the mic
